@@ -490,7 +490,7 @@ claude --plugin-dir plugins/issue-tracker-flow
 **Install it** (the repo is private, so you need GitHub access):
 
 ```text
-/plugin install issue-tracker-flow --marketplace thureintun234/claude-learning
+/plugin install issue-tracker-flow --marketplace thureintun234/claude-code-learning-lab
 ```
 
 Check a plugin before you share it:
@@ -728,6 +728,14 @@ A guided exercise that uses every section. Add an **In Review** column to the bo
 | **Verify agent reports** | A "PASS" means the agent ran the command, not that everything is fine. |
 | **Pick a direction before building** | Rejected prototypes are cheap, rejected builds are not. |
 | **Keep a plugin in its own folder** | A plugin reads `.mcp.json` and other files from its root, so a repo-level config can leak into it. |
+
+---
+
+## Contributing and license
+
+Fixes, new examples and practice-task solutions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The demo app has known bugs left on purpose as exercises: see [docs/practice-issues.md](docs/practice-issues.md). Ask questions in the repo's Discussions tab.
+
+Security reports go through [SECURITY.md](SECURITY.md), conduct rules are in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and changes are listed in [CHANGELOG.md](CHANGELOG.md). Released under the [MIT License](LICENSE).
 
 ---
 

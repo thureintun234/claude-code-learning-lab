@@ -8,3 +8,10 @@ bun.lockb
 
 *storybook.log
 storybook-static
+
+# local and secret files
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+CLAUDE.local.md

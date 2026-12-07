@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem or leaked key
+    url: https://github.com/thureintun234/claude-code-learning-lab/security/advisories/new
+    about: Report privately, not as a public issue

@@ -1,0 +1,16 @@
+name: Idea for a new example
+description: A skill, hook, subagent, MCP tool or prompt that would teach something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would a learner do, and what would they learn?
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it would fit
+      description: Which README section or folder
