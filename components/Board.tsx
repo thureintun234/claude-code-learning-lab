@@ -39,6 +39,7 @@ export default function Board() {
   const [title, setTitle] = useState("");
   const [newStatus, setNewStatus] = useState<Status>("backlog");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Drag state
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -55,12 +56,29 @@ export default function Board() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  useEffect(() => {
-    api<Issue[]>("/api/issues").then((data) => {
-      setIssues(data);
+  // Reload from the server; used on first load and to recover after a failed write.
+  const load = useCallback(async () => {
+    try {
+      setIssues(await api<Issue[]>("/api/issues"));
+      setError(null);
+    } catch {
+      setError("Couldn't reach the server. Check your connection and reload.");
+    } finally {
       setLoading(false);
-    });
+    }
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const recover = useCallback(
+    async (message: string) => {
+      await load();
+      setError((cur) => cur ?? message);
+    },
+    [load],
+  );
 
   const commitPendingDelete = useCallback(() => {
     const pending = pendingRef.current;
@@ -99,19 +117,30 @@ export default function Board() {
     const value = title.trim();
     if (!value) return;
     setTitle("");
-    const created = await api<Issue>("/api/issues", {
-      method: "POST",
-      body: JSON.stringify({ title: value, status: newStatus }),
-    });
-    setIssues((prev) => [...prev, created]);
+    try {
+      const created = await api<Issue>("/api/issues", {
+        method: "POST",
+        body: JSON.stringify({ title: value, status: newStatus }),
+      });
+      setIssues((prev) => [...prev, created]);
+      setError(null);
+    } catch {
+      setTitle((cur) => cur || value); // give the typed title back
+      setError("Couldn't add the issue. Try again.");
+    }
   }
 
   async function handleStatusChange(id: string, status: Status) {
-    const updated = await api<Issue>(`/api/issues/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
-    setIssues((prev) => prev.map((i) => (i.id === id ? updated : i)));
+    try {
+      const updated = await api<Issue>(`/api/issues/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      setIssues((prev) => prev.map((i) => (i.id === id ? updated : i)));
+      setError(null);
+    } catch {
+      await recover("Couldn't change the status. The board was reloaded.");
+    }
   }
 
   function handleDelete(issue: Issue) {
@@ -127,8 +156,12 @@ export default function Board() {
     clearTimeout(pending.timer);
     pendingRef.current = null;
     setPendingTitle(null);
-    // `order` is untouched, so the card returns to its original slot.
-    setIssues((prev) => [...prev, pending.issue]);
+    // Other cards may have been reindexed during the undo window, so the old
+    // `order` could collide. Put the card back at the end of its column.
+    setIssues((prev) => {
+      const maxOrder = Math.max(-1, ...prev.filter((i) => i.status === pending.issue.status).map((i) => i.order));
+      return [...prev, { ...pending.issue, order: maxOrder + 1 }];
+    });
   }
 
   function resetDrag() {
@@ -201,10 +234,14 @@ export default function Board() {
         return idx === -1 ? i : { ...i, status: to, order: idx };
       }),
     );
-    await api(`/api/columns/${to}/reorder`, {
-      method: "PUT",
-      body: JSON.stringify({ orderedIds }),
-    });
+    try {
+      await api(`/api/columns/${to}/reorder`, {
+        method: "PUT",
+        body: JSON.stringify({ orderedIds }),
+      });
+    } catch {
+      await recover("Couldn't save the new order. The board was reloaded.");
+    }
   }
 
   return (
@@ -218,6 +255,12 @@ export default function Board() {
         onStatusChange={setNewStatus}
         onSubmit={handleAdd}
       />
+
+      {error && (
+        <div className="loading" role="alert">
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="loading">Loading…</div>
