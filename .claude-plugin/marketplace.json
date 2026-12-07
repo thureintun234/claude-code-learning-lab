@@ -1,0 +1,11 @@
+{
+  "name": "issue-tracker-marketplace",
+  "owner": { "name": "Issue Tracker team" },
+  "plugins": [
+    {
+      "name": "issue-tracker-flow",
+      "source": "./",
+      "description": "Blocks git commits while typecheck fails, and wraps up finished issues (Done, clear assignee, append summary)."
+    }
+  ]
+}

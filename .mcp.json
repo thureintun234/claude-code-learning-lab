@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.86"]
+    },
+    "issue-tracker": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["run", "mcp/issue-tracker/server.ts"],
+      "env": { "ISSUE_TRACKER_URL": "${ISSUE_TRACKER_URL:-http://localhost:3000}" }
+    }
+  }
+}

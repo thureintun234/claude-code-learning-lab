@@ -1,0 +1,6 @@
+{
+  "name": "issue-tracker-flow",
+  "version": "0.1.0",
+  "description": "Blocks git commits while typecheck fails, and wraps up finished issues (Done, clear assignee, append summary).",
+  "author": { "name": "Issue Tracker team" }
+}
