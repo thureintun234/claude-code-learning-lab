@@ -1,8 +1,25 @@
-import type { Issue, Status } from "@/lib/types";
+import type { Issue, Member, Status } from "@/lib/types";
 import { STATUSES } from "@/lib/types";
+import Avatar from "./ui/Avatar";
+import Button from "./ui/Button";
 import SegmentedBar from "./ui/SegmentedBar";
 
-export default function Header({ issues }: { issues: Issue[] }) {
+interface Props {
+  issues: Issue[];
+  members: Member[];
+  teamOpen: boolean;
+  onToggleTeam: () => void;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export default function Header({ issues, members, teamOpen, onToggleTeam }: Props) {
+  const open = issues.filter((i) => i.status !== "done");
+  const loose = open.filter((i) => !members.some((m) => m.id === i.assigneeId)).length;
+  const teamSummary =
+    plural(members.length, "person", "people") +
+    (open.length ? (loose ? ` · ${plural(loose, "open issue", "open issues")} unassigned` : " · every open issue is assigned") : "");
+
   const counts: Record<Status, number> = { backlog: 0, todo: 0, in_progress: 0, done: 0 };
   issues.forEach((i) => counts[i.status]++);
   const total = issues.length;
@@ -16,6 +33,17 @@ export default function Header({ issues }: { issues: Issue[] }) {
         <p className="summary">
           {total - counts.done} open · {counts.done} shipped
         </p>
+        <div className="team-bar">
+          <div className="avatar-stack" aria-hidden>
+            {members.slice(0, 6).map((m) => (
+              <Avatar key={m.id} member={m} size="md" />
+            ))}
+          </div>
+          <Button variant="outline" aria-expanded={teamOpen} onClick={onToggleTeam}>
+            Manage team
+          </Button>
+          <span className="team-summary">{teamSummary}</span>
+        </div>
       </div>
 
       <section className="flow" aria-label="Flow">

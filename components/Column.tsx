@@ -2,7 +2,7 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import type { Issue, Status } from "@/lib/types";
+import type { Issue, Member, Priority, Status } from "@/lib/types";
 import IssueCard from "./IssueCard";
 import Badge from "./ui/Badge";
 import StatusIcon from "./ui/StatusIcon";
@@ -19,6 +19,10 @@ interface Props {
   landedId: string | null;
   onStatusChange: (id: string, status: Status) => void;
   onDelete: (issue: Issue) => void;
+  members: Member[];
+  onAssign: (id: string, assigneeId: string | null) => void;
+  onManageTeam: () => void;
+  onUpdate: (id: string, patch: { priority?: Priority; dueDate?: string | null }) => void;
 }
 
 export default function Column({
@@ -31,6 +35,10 @@ export default function Column({
   landedId,
   onStatusChange,
   onDelete,
+  members,
+  onAssign,
+  onManageTeam,
+  onUpdate,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const active = isTarget || isOver;
@@ -60,6 +68,10 @@ export default function Column({
               landed={landedId === issue.id}
               onStatusChange={onStatusChange}
               onDelete={onDelete}
+              members={members}
+              onAssign={onAssign}
+              onManageTeam={onManageTeam}
+              onUpdate={onUpdate}
             />
           ))}
         </div>

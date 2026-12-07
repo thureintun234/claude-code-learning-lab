@@ -2,154 +2,203 @@
 
 # Claude Code Learning Lab
 
-**Hands-on notes on skills, hooks, subagents, teams, plugins, CI review and design-to-code**
+**Learn Claude Code by using it on a real project: memory, skills, hooks, subagents, agent teams, MCP, plugins, CI review and design-to-code**
 
-![Claude Code](https://img.shields.io/badge/Claude_Code-tested-d97757)
-![Skills](https://img.shields.io/badge/Skills-tested-8b5cf6)
-![Hooks](https://img.shields.io/badge/Hooks-tested-22c55e)
-![Subagents](https://img.shields.io/badge/Subagents-tested-3b82f6)
-![Plugin](https://img.shields.io/badge/Plugin-validated-f59e0b)
-![Agent teams](https://img.shields.io/badge/Agent_teams-partial-lightgrey)
+![Memory](https://img.shields.io/badge/Memory_and_context-6366f1)
+![Skills](https://img.shields.io/badge/Skills-8b5cf6)
+![Hooks](https://img.shields.io/badge/Hooks-22c55e)
+![Subagents](https://img.shields.io/badge/Subagents-3b82f6)
+![Agent teams](https://img.shields.io/badge/Agent_teams-ec4899)
+![MCP](https://img.shields.io/badge/MCP-0ea5e9)
+![Plugins](https://img.shields.io/badge/Plugins-f59e0b)
+![CI](https://img.shields.io/badge/CI_review-d97757)
 
 </div>
 
-This repo is a record of what we tried with **Claude Code**, in the order we tried it, with the files to copy. Each section says what a feature is, how we set it up, and what we learned, including what went wrong.
-
-The test subject is a small kanban app (see the [appendix](#appendix-the-demo-app)). It only gives Claude real code to work on, so you can ignore it.
+Every folder here is something you can open, run and change. Each section gives you the files to open, steps to try and a prompt to paste into Claude Code. The app being worked on is a small kanban issue tracker (see the [appendix](#appendix-the-demo-app)). It exists to give Claude real code to work on.
 
 > [!TIP]
-> Start with [What we tested](#what-we-tested), then jump to a topic. To follow along, do [Get started](#get-started) first.
+> New to Claude Code? Do [Get started](#get-started) and [First run](#first-run), then pick any section. They do not depend on each other.
 
 ## Contents
 
-| Setup | Automation | Design and docs | Reference |
+| Foundations | Automation | Extend | Ship and design |
 |---|---|---|---|
-| [Get started](#get-started) | [4. Hooks](#4-hooks) | [10. Design to code](#10-design-to-code-prototypes-ui-and-animation) | [12. Lessons](#12-lessons-and-gotchas) |
-| [What we tested](#what-we-tested) | [5. Subagents](#5-subagents) | [11. More with Claude](#11-more-with-claude-docs-slides-data-and-development) | [Appendix: demo app](#appendix-the-demo-app) |
-| [1. Start and /init](#1-start-claude-code-and-init) | [6. Agent teams](#6-agent-teams) | | |
-| [2. Built-in skills](#2-built-in-skills-we-used) | [7. The plugin](#7-the-plugin) | | |
-| [3. Custom skills](#3-custom-skills-and-the-skill-creator) | [8. MCP servers](#8-mcp-servers) | | |
-| | [9. CI and AI review](#9-ci-and-ai-pull-request-review) | | |
+| [Get started](#get-started) | [3. Hooks](#3-hooks) | [6. MCP servers](#6-mcp-servers) | [8. CI and AI review](#8-ci-and-ai-pull-request-review) |
+| [First run](#first-run) | [4. Subagents](#4-subagents) | [7. Plugins](#7-plugins) | [9. Design to code](#9-design-to-code-prototypes-ui-and-animation) |
+| [1. Memory and context](#1-memory-and-context) | [5. Agent teams](#5-agent-teams) | | [10. Artifacts and docs](#10-artifacts-docs-slides-and-more) |
+| [2. Skills](#2-skills) | | | [11. Work through the whole project](#11-work-through-the-whole-project) |
+| | | | [12. Lessons](#12-lessons-and-gotchas) |
 
----|---|---|---|
-| [Get started](#get-started) | [4. Hooks](#4-hooks) | [9. Design to code](#10-design-to-code-prototypes-ui-and-animation) | [11. Lessons](#12-lessons-and-gotchas) |
-| [What we tested](#what-we-tested) | [5. Subagents](#5-subagents) | [10. More with Claude](#11-more-with-claude-docs-slides-data-and-development) | [Appendix: demo app](#appendix-the-demo-app) |
-| [1. Start and /init](#1-start-claude-code-and-init) | [6. Agent teams](#6-agent-teams) | | |
-| [2. Built-in skills](#2-built-in-skills-we-used) | [7. The plugin](#7-the-plugin) | | |
-| [3. Custom skills](#3-custom-skills-and-the-skill-creator) | [8. CI and AI review](#9-ci-and-ai-pull-request-review) | | |
+## Learning path
+
+| Feature | Open these files | Try this |
+|---|---|---|
+| Memory | `CLAUDE.md`, `AGENTS.md` | Run `/memory`, then `/context` |
+| Skills | `.claude/skills/`, `plugins/issue-tracker-flow/skills/` | Say "I'm done with #3" and watch `wrap-up` run |
+| Hooks | `.claude/settings.json`, `plugins/issue-tracker-flow/hooks/hooks.json` | Add a type error, then ask Claude to commit |
+| Subagents | `.claude/agents/` | "Run ci-gatekeeper and code-reviewer in parallel" |
+| Agent teams | `.claude/settings.json` (`env`) | Spawn three teammates for one feature |
+| MCP servers | `.mcp.json`, `mcp/issue-tracker/server.ts` | `/mcp`, then "list the issues" |
+| Plugins | `.claude-plugin/marketplace.json`, `plugins/issue-tracker-flow/` | `claude --plugin-dir plugins/issue-tracker-flow` |
+| CI and AI review | `.github/workflows/` | Open a PR and comment `/review` |
+| Design to code | `styles/tokens.css`, `components/ui/` | Ask for three design directions |
+| Artifacts | Created in claude.ai, nothing to open | "Make a 6-slide deck about this setup" |
 
 ---
 
 ## Get started
 
 1. Install [Claude Code](https://docs.claude.com/en/docs/claude-code) and clone this repo.
-2. Install the demo app's dependencies with `bun install` (see the [appendix](#appendix-the-demo-app)).
-3. Run `claude` in the repo folder. It reads [`CLAUDE.md`](CLAUDE.md) and the `.claude/` folder on its own.
-4. Try the plugin without installing it: `claude --plugin-dir .`
+2. Install dependencies for the app and for our MCP server:
+
+   ```bash
+   bun install
+   cd mcp/issue-tracker && bun install && cd ../..
+   ```
+3. Start the app in one terminal: `bun run dev` (http://localhost:3000).
+4. In another terminal, in the repo root, run `claude`.
 
 Where the Claude parts live:
 
 ```text
-CLAUDE.md              What Claude loads every session
-.claude/settings.json  Permissions, hooks, env flags
-.claude/agents/        Subagents (6)
-.claude/skills/        Project skills
-.claude/approvals.yml  Claude Approvals policy (needs a paid plan)
-.claude-plugin/        Plugin manifest and marketplace
-.mcp.json              MCP servers shared with the team
-mcp/issue-tracker/     Our own MCP server
-hooks/, scripts/       Plugin hook and its script
-skills/                Plugin skill (wrap-up)
-.github/workflows/     CI and AI pull-request review
-styles/tokens.css      Design tokens, including motion
+CLAUDE.md                          Project memory Claude loads every session
+.claude/settings.json              Permissions, hooks, env flags
+.claude/agents/                    Subagents (6)
+.claude/skills/                    Project skills (Storybook, code review, add-status)
+.claude/approvals.yml              Claude Approvals policy
+.mcp.json                          MCP servers shared with the team
+mcp/issue-tracker/                 Our own MCP server
+.claude-plugin/marketplace.json    Lists the plugin
+plugins/issue-tracker-flow/        The plugin: hooks, scripts, skills
+.github/workflows/                 CI and AI pull-request review
+styles/tokens.css                  Design tokens, including motion
 ```
+
+## First run
+
+The first time you open Claude Code here, it asks whether to trust the servers in `.mcp.json`.
+
+1. Make sure `bun install` has run inside `mcp/issue-tracker/` (its `node_modules` is not committed).
+2. Make sure the app is running (`bun run dev`), so the issue-tracker tools have an API to call.
+3. Start `claude` in the repo root and **approve** the project servers when asked.
+4. Run **`/mcp`** and check that `playwright` and `issue-tracker` are connected.
+5. Missed the prompt? Run `claude mcp reset-project-choices` and restart `claude`.
+
+`claude mcp list` shows `Pending approval` until you approve. Headless runs (`claude -p`) load project servers without asking.
+
+> [!NOTE]
+> Agent teams are switched on for this repo through `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` in `.claude/settings.json`, so a new session can spawn teammates right away. See [5. Agent teams](#5-agent-teams).
 
 ---
 
-## What we tested
+## 1. Memory and context
 
-| Feature | Where it lives | Status |
+Claude starts every session with an empty context. **Memory** is what it reads at the start. **Context** is what it holds right now, and it fills up.
+
+### Where memory comes from
+
+| Source | Location | Shared with |
 |---|---|---|
-| `/init` and `CLAUDE.md` | `CLAUDE.md` | **Tested** |
-| Built-in skills | n/a | **Tested** |
-| Skill creator and custom skills | `.claude/skills/` | **Tested** |
-| Hooks | `.claude/settings.json`, `hooks/` | **Tested** |
-| Subagents | `.claude/agents/` | **Tested**, 6 agents |
-| Agent teams | env var | **Partial**: enabled, a real team not yet verified |
-| Plugin and marketplace | `.claude-plugin/` | **Validated**, not yet installed by another person |
-| MCP servers | `.mcp.json`, `mcp/issue-tracker/` | **Partial**: our server tested with a client, both servers await approval inside Claude |
-| CI (GitHub Actions) | `.github/workflows/ci.yml` | **Tested**, merged |
-| AI review with PR-Agent and Gemini | `.github/workflows/pr-review.yml` | **Partial**: merged, a working reply not yet confirmed |
-| Claude Approvals | `.claude/approvals.yml` | **Needs a paid plan**: Team or Enterprise |
-| Design prototypes to code | `styles/tokens.css`, `components/ui/` | **Partial**: the code path is tested, a design canvas is not yet used |
-| Docs, slides, sheets, whiteboards | n/a | **Not tried** in this repo |
+| Managed policy | `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS) | Everyone in the organisation |
+| User | `~/.claude/CLAUDE.md` | You, every project |
+| Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` | Everyone who clones the repo |
+| Local | `./CLAUDE.local.md` (add it to `.gitignore`) | Only you, only this project |
+| Rules | `.claude/rules/*.md` | The team. A rule with `paths:` frontmatter loads only when Claude touches matching files |
+| Auto memory | `~/.claude/projects/<project>/memory/` | Only you. Claude writes it, and `MEMORY.md` is its index |
 
----
+Files from the working directory and its parents are **concatenated**, not overridden. A `CLAUDE.md` in a subfolder loads when Claude reads a file there.
 
-## 1. Start Claude Code and `/init`
+### Open and try
 
-```bash
-cd demo-issue-tracker
-claude
-```
-
-Run **`/init`** once. Claude reads the repo and writes [`CLAUDE.md`](CLAUDE.md), the file it loads at the start of every session. Keep it to what a fresh session cannot work out alone: commands, architecture and rules.
+- Open [`CLAUDE.md`](CLAUDE.md). It holds what a fresh session cannot work out alone: commands, architecture, and rules such as "any control inside an issue card must stop `pointerdown` and `keydown` propagation".
+- Import a file instead of copying it: write `@README.md` or `@docs/rules.md` inside a `CLAUDE.md` (up to four levels deep).
+- Run **`/memory`** to list the loaded files, switch auto memory on or off, and open its folder.
+- Run **`/init`** in a new project to generate a first `CLAUDE.md`.
 
 > [!WARNING]
-> Our first `/init` wrongly said each issue has a global order number, because Claude skipped some files. Running `/init` again made it read every source file, and the result was correct. Check the generated file against the code.
+> Our first `/init` wrongly said each issue has a global order number, because Claude skipped some files. Running it again made Claude read every source file. Always check a generated `CLAUDE.md` against the code.
 
-Startup habits that paid off:
+### Manage context
 
-- **`/fewer-permission-prompts`** scans past sessions and allows read-only commands, so you stop clicking "approve".
-- **Plan first.** Type `/plan` for bigger changes, review the plan, then let Claude build.
-- **Ask the advisor** to review a plan before building. It caught two wrong claims about our code in the first redesign plan.
+| Command | Use it when |
+|---|---|
+| `/context` | You want to see what is filling the window (`/context all` for the full list) |
+| `/compact [focus]` | The window is getting full. Add what to keep, for example `/compact keep the API decisions` |
+| `/clear` | You are starting an unrelated task. Memory files still load |
+| `/rewind` | Claude went the wrong way. Roll back the conversation, the code, or both |
+| `/resume` or `claude --continue` | Pick up an earlier session |
+
+Habits that keep context useful:
+- Put rules that must survive in `CLAUDE.md`, not only in chat. After `/compact`, the project `CLAUDE.md` is re-read from disk, but instructions given only in conversation can be lost.
+- Hand big searches to a **subagent**. It reads the files in its own window and returns only a summary.
+- Keep `CLAUDE.md` short. Move long, topic-specific guidance into `.claude/rules/` with `paths:`.
+
+### Memory prompts to try
+
+> Remember that we use Bun, and that lockfiles are gitignored.
+
+> What do you remember about this project? Show me the files.
 
 ---
 
-## 2. Built-in skills we used
+## 2. Skills
 
-A **skill** is a packaged set of instructions that Claude loads when a task matches. Type `/` to see the list.
+A **skill** is a folder with a `SKILL.md`. Claude loads it when your request matches its `description`, or you can run it with `/<name>`. Type `/` to see everything available.
 
-| Skill | Use it to | What happened here |
-|---|---|---|
-| `/fewer-permission-prompts` | Build an allowlist from your own transcripts | Added read-only entries to `.claude/settings.json` |
-| `/doctor` | Health-check your Claude Code setup | Checked install, settings and unused extensions |
-| `/insights` | Report on how you use Claude Code | Showed a plan-first style, and a gap: UI work was never checked in a browser |
-| `/powerup` | Short lessons on features | Used to learn the feature set |
-| `/simplify`, `/code-review` | Clean up or review the current diff | Used for reviews |
-| `/claude-approvals` | Write `.claude/approvals.yml` for the Claude Approvals PR check | File written, but the check **only runs on Team and Enterprise plans** |
+### Skills in this repo
 
----
+| Skill | Where | What it does | Try |
+|---|---|---|---|
+| `wrap-up` | `plugins/issue-tracker-flow/skills/` | Moves a card to Done, clears the assignee, appends a one-line summary | "I'm done with #3" |
+| `add-status` | `.claude/skills/` | Adds a new board column everywhere it must appear | "Add an In Review column" |
+| `simple-code-reviewer` | `.claude/skills/` | Reviews uncommitted changes against `CLAUDE.md` | `/simple-code-reviewer` |
+| `component-docs`, `write-stories`, `test-stories`, `ui-review` | `.claude/skills/` | Storybook workflow: find components, write stories, run story tests, preview in Storybook | Change a component, then `/ui-review` |
 
-## 3. Custom skills and the skill creator
+### Built-in skills worth knowing
 
-Project skills live in `.claude/skills/<name>/SKILL.md`. The frontmatter `description` decides **when Claude picks the skill**, so write it like a trigger.
+| Skill | Use it to |
+|---|---|
+| `/fewer-permission-prompts` | Scan your history and allow read-only commands |
+| `/doctor` | Health-check your install, settings and unused extensions |
+| `/insights` | Report on how you use Claude Code |
+| `/powerup` | Learn features in short lessons |
+| `/simplify`, `/code-review`, `/security-review` | Clean up or review the current changes |
+| `/claude-approvals` | Write the policy file for the Claude Approvals PR check |
+
+### Write your own
 
 ```markdown
 ---
-name: simple-code-reviewer
-description: Review the user's uncommitted git changes and return a short, ranked list of issues. Use whenever the user asks to review, check or "look over" their diff...
+name: wrap-up
+description: Finishes an issue on the board. Use whenever a dev says an issue is finished, done or wrapped up, in any wording, for example "I'm done with #3"...
 ---
 ```
 
-| Skill | Purpose |
-|---|---|
-| `simple-code-reviewer` | Our own: reviews uncommitted changes against `CLAUDE.md`, five findings at most |
-| `component-docs`, `write-stories`, `test-stories`, `ui-review` | Storybook skills: look up components, write stories, run story tests, show components in Storybook |
-| `storybook-init`, `storybook-setup`, `storybook-upgrade` | Set up or upgrade Storybook |
+- The **`description` is the trigger.** Name the situations and example phrases. This is why "wrap up the board-layout issue" and "that one's good to go" both work with no command name.
+- Put the steps in the body, in order, and say what to report at the end.
+- Use the **skill creator** (`anthropic-skills:skill-creator`) to draft a skill, run test prompts with and without it, and tune the description.
+- A skill is the right place for a rule that spans many files. `add-status` turns the CLAUDE.md note "update `STATUSES`, the board map, ..." into steps.
 
-**Making a new skill:** use the **skill creator** (`anthropic-skills:skill-creator`). It drafts the `SKILL.md`, runs test prompts with and without the skill, and helps you tune the description. That is how we built `simple-code-reviewer`.
+> [!NOTE]
+> Claude Approvals (`/claude-approvals`, `.claude/approvals.yml`) runs only on Team and Enterprise plans.
 
 ---
 
-## 4. Hooks
+## 3. Hooks
 
-A **hook** is a command that Claude Code runs automatically on an event. Unlike a sentence in `CLAUDE.md`, a hook is enforced: the agent cannot forget it.
+A **hook** is a command Claude Code runs on an event. A sentence in `CLAUDE.md` is a request. A hook is enforced: Claude cannot forget it.
 
-Our hook in [`.claude/settings.json`](.claude/settings.json) runs the typecheck after every edit:
+### Hooks in this repo
+
+| Hook | Event | File | What it does |
+|---|---|---|---|
+| Typecheck after edits | `PostToolUse` on `Edit\|Write\|MultiEdit` | `.claude/settings.json` | Runs `bun run typecheck` and sends errors back so Claude fixes them |
+| Commit gate | `PreToolUse` on `Bash` | `plugins/issue-tracker-flow/scripts/typecheck-gate.sh` | Blocks `git commit` while typecheck fails |
+| Secret blocker | `PreToolUse` on `Edit\|Write\|MultiEdit` | `plugins/issue-tracker-flow/scripts/block-secrets.sh` | Blocks writes that contain API keys, tokens or private keys |
 
 <details>
-<summary>Show the hook config</summary>
+<summary>Show the settings.json hook</summary>
 
 ```json
 {
@@ -168,15 +217,38 @@ Our hook in [`.claude/settings.json`](.claude/settings.json) runs the typecheck 
 
 </details>
 
-- **Exit code `2`** blocks and sends stderr back to Claude, so it fixes the error right away.
-- Events you will meet: `PreToolUse` (can block a call before it runs), `PostToolUse`, `Stop`, `SessionStart`.
-- Keep hooks fast. This one has a 90 second timeout and prints at most 30 lines.
+### How hooks decide
+
+- A hook receives JSON on stdin. For `PreToolUse` it includes `tool_name` and `tool_input` (for Bash, `tool_input.command`).
+- **Exit code `2` blocks** (for events that can block, such as `PreToolUse`, `UserPromptSubmit`, `Stop`, `TeammateIdle`, `TaskCreated` and `TaskCompleted`). Your stderr is shown to Claude as the reason.
+- On `PostToolUse` the tool already ran, so exit `2` cannot undo it. It only sends feedback.
+- Exit `1` is a non-blocking error. The call goes ahead.
+- For finer control, print JSON with `hookSpecificOutput.permissionDecision` set to `allow`, `deny` or `ask`.
+- Other events you can hook include `SessionStart`, `SubagentStop`, `PreCompact`, `Notification` and `SessionEnd`.
+
+### Try it
+
+1. Add a type error, for example `const x: number = "a"` in `lib/types.ts`. The `PostToolUse` hook reports it straight away.
+2. Ask Claude to commit with the error still there. With the plugin loaded, the commit is blocked and the errors are shown.
+3. Ask Claude to put a fake key such as `sk-ant-abcdefghijklmnopqrstuvwxyz123456` into `.mcp.json`. It is refused.
+
+You can test a hook script without Claude by feeding it JSON:
+
+```bash
+echo '{"tool_input":{"file_path":".env","content":"KEY=sk-ant-abcdefghijklmnopqrstuvwxyz123456"}}' \
+  | plugins/issue-tracker-flow/scripts/block-secrets.sh; echo "exit=$?"
+```
+
+> [!IMPORTANT]
+> Hooks stop commits that **Claude** runs. They do not stop a commit you run in your own terminal. For that, add a git `pre-commit` hook or branch protection on `main`.
+
+Keep hooks fast. The typecheck hook has a 90 second timeout and prints at most 30 lines.
 
 ---
 
-## 5. Subagents
+## 4. Subagents
 
-A **subagent** is a helper with its own context window, tools and model. It does a job and sends back only a summary. Each one is a file in [`.claude/agents/`](.claude/agents).
+A **subagent** is a helper with its own context window, tools and model. It does one job and returns a summary. Each one is a Markdown file in [`.claude/agents/`](.claude/agents).
 
 | Agent | Model | Job |
 |---|---|---|
@@ -196,22 +268,26 @@ model: haiku
 ---
 ```
 
-How to use them well:
+### Try it
 
-- Run independent ones **in parallel**, then the order-dependent ones in sequence:
-  > Run ci-gatekeeper and code-reviewer in parallel. When both are clean, run pr-writer, then release-checker.
-- Give review agents only read tools so they cannot change files.
-- Use a cheap model (haiku) for checklist jobs and keep a stronger one for real review.
-- Agent files load **at session start**. Restart after adding one.
+> Run ci-gatekeeper and code-reviewer in parallel. When both are clean, run pr-writer, then release-checker.
+
+### Tips
+
+- Run independent agents **in parallel**, and run order-dependent ones in sequence.
+- Give review agents only read tools (`Read, Grep, Glob, Bash`), so they report and never edit.
+- Use a cheap model for checklist jobs and a stronger one for judgment. The description tells Claude when to pick the agent, so write it like a trigger.
+- Agent files load **at session start**. Restart after you add one.
+- A subagent report is a claim, not proof. "PASS" means the agent ran the command.
 
 > [!NOTE]
-> When we ran the squad on our own branch, `code-reviewer` found a real bug in code we had just written: an error-recovery path that brought back a card waiting to be deleted.
+> When we ran this squad on our own branch, `code-reviewer` found a real bug in code we had just written: an error-recovery path that brought back a card waiting to be deleted.
 
 ---
 
-## 6. Agent teams
+## 5. Agent teams
 
-An **agent team** differs from subagents. The lead session spawns *teammates*: separate Claude Code sessions that share a task list and **message each other**.
+An **agent team** differs from subagents. The lead session spawns **teammates**: separate Claude Code sessions with their own context that share a task list and **message each other**.
 
 | | Subagents | Agent team |
 |---|---|---|
@@ -220,54 +296,57 @@ An **agent team** differs from subagents. The lead session spawns *teammates*: s
 | Cost | Lower | Higher, since each teammate is a full session |
 | Best for | Focused jobs where only the result matters | Work that needs discussion and challenge |
 
-Enable it (experimental, off by default) in `.claude/settings.json`:
+### Turn it on
+
+Experimental and off by default. This repo already sets it in `.claude/settings.json`:
 
 ```json
 { "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }
 ```
 
-Then describe the team in plain language, naming agent types from `.claude/agents/`:
+Teams need an interactive session. They do not run with `claude -p`.
+
+### Spawn a team
+
+You describe the team in plain language. There is no team command. Name agent types from `.claude/agents/`:
 
 > CI is failing and I'm not sure why. Spawn two teammates using the ci-triager agent type. One investigates a code bug, the other flaky or environment causes. They should message each other and challenge each other's theory.
 
-Good fits are competing-theory debugging and parallel review. Poor fits are sequential work and two teammates editing the same file. Start with three to five teammates.
+A feature split across three teammates, each owning separate files:
 
-> [!IMPORTANT]
-> Our pre-PR check used the same agents, but they most likely ran as plain subagents, because the tool could not name teammates. Treat teams as still to test.
+> Spawn three teammates for the "assignee and priority" feature. One owns `app/api/**` and `lib/**`, one owns `components/**` and their stories, one owns `mcp/issue-tracker/`. Each reports to you when done. Do not let two teammates edit the same file. Wait for all three before summarising.
 
----
+### Manage the team
 
-## 7. The plugin
-
-A **plugin** bundles skills, hooks and agents so anyone can install them. Ours is `issue-tracker-flow`, defined in [`.claude-plugin/`](.claude-plugin).
-
-```text
-.claude-plugin/plugin.json        Manifest
-.claude-plugin/marketplace.json   Lets people install from this repo
-hooks/hooks.json                  PreToolUse hook on Bash
-scripts/typecheck-gate.sh         The hook script
-skills/wrap-up/SKILL.md           The wrap-up skill
-```
-
-**Install** (the repo is private, so you need GitHub access):
-
-```text
-/plugin install issue-tracker-flow --marketplace thureintun234/claude-learning
-```
-
-**Try it without installing:** `claude --plugin-dir .`
-
-| Rule | How it works |
+| Key (in-process view) | Does |
 |---|---|
-| **No commit while typecheck fails** | A `PreToolUse` hook checks every Bash call. If it is a `git commit`, it runs the typecheck. On failure it exits `2`: the commit does not happen and the errors are shown. It applies to commits Claude runs, not to commits you run in your own terminal. |
-| **Wrap up an issue** | Say "wrap up the board-layout issue" or "I'm done with #3", in any wording. The skill's description matches natural phrases. It moves the card to Done, clears the assignee, and appends a one-line summary to the description. The app must be running. |
+| Up / Down | Select a teammate in the agent panel |
+| Enter | Open that teammate's transcript and message it |
+| Escape | Clear the selection. While viewing a teammate, interrupt its current turn |
+| `x` | Stop the selected teammate |
+| Ctrl+T | Show or hide the shared task list |
+| Shift+Tab | Cycle that teammate's permission mode |
 
-> [!NOTE]
-> The tracker has **no assignee field yet**, so the skill reports that there was nothing to clear. Add the field to `lib/types.ts` and `lib/validate.ts` first if you want that step to do something.
+- The task list lives in `~/.claude/tasks/<team>/`, team config and mailboxes in `~/.claude/teams/<team>/`.
+- Teammates start with the lead's permissions, and their permission prompts appear in the lead session.
+- Quality gates: `TeammateIdle` (exit `2` keeps a teammate working), `TaskCreated` (exit `2` cancels the task) and `TaskCompleted` (exit `2` keeps the task open) are hook events.
+
+### Good and poor fits
+
+| Good | Poor |
+|---|---|
+| Debugging with competing theories | Strictly sequential work |
+| Parallel review from different angles | Two teammates editing the same file |
+| A feature split by folder | Small tasks (a subagent is cheaper) |
+
+Start with three to five teammates, give each a clear scope and all the context it needs (they do not see your chat), and tell the lead to wait for them.
+
+> [!WARNING]
+> Limits: one team per session, no nested teams, and `/resume` and `/rewind` do not restore in-process teammates. With teams on, naming a subagent may start it as a teammate, which costs more. Set the variable to `0` to turn teams off.
 
 ---
 
-## 8. MCP servers
+## 6. MCP servers
 
 **MCP** (Model Context Protocol) is an open standard that lets Claude call outside tools and read outside data through small programs called **servers**. Claude Code is the **client**. A server can expose tools (actions), resources (data) and prompts.
 
@@ -284,27 +363,9 @@ flowchart LR
   style R fill:#fef3c7,stroke:#d97706,color:#78350f
 ```
 
-### Add a server
+### The servers in this repo
 
-| Transport | Command | Use for |
-|---|---|---|
-| **http** (recommended for hosted servers) | `claude mcp add --transport http <name> <url>` | Remote services |
-| **stdio** | `claude mcp add <name> -- <command> [args]` | A local program Claude starts |
-| **sse** (older) | `claude mcp add --transport sse <name> <url>` | Older remote servers |
-
-Add `--env KEY=value` to pass a variable and `--header "Authorization: Bearer ..."` for remote auth. Choose where it is stored with `--scope`:
-
-| Scope | Stored in | Who gets it |
-|---|---|---|
-| `local` (default) | `~/.claude.json`, under this project | Only you, only here |
-| `project` | `.mcp.json` in the repo | Everyone who clones it |
-| `user` | `~/.claude.json` | Only you, every project |
-
-Manage servers with `claude mcp list`, `claude mcp get <name>`, `claude mcp remove <name>` and, inside a session, `/mcp` (status, sign-in, reconnect, switch off).
-
-### What we added
-
-Both servers are in [`.mcp.json`](.mcp.json), so everyone who clones the repo gets them.
+Both are in [`.mcp.json`](.mcp.json), so everyone who clones the repo gets them. Approve them as described in [First run](#first-run).
 
 ```json
 {
@@ -324,16 +385,34 @@ Both servers are in [`.mcp.json`](.mcp.json), so everyone who clones the repo ge
 }
 ```
 
-| Server | What it gives Claude | Why we added it | Status |
-|---|---|---|---|
-| **Playwright** (`@playwright/mcp`, version pinned) | A real browser: open a page, click, screenshot | Closes the gap our `/insights` report found: UI changes were never looked at in a browser | **Not yet run**: waiting for approval in a session |
-| **issue-tracker** (ours) | Tools `list_issues`, `get_issue`, `create_issue`, `update_issue`, `delete_issue`, `reorder_column` | Teaches how to build a server, and lets the `wrap-up` skill call a tool instead of `curl` | **Server tested** with the MCP client library against the running app. Not yet used through Claude |
+| Server | What it gives Claude | Try |
+|---|---|---|
+| **Playwright** (`@playwright/mcp`, version pinned) | A real browser: open a page, click, screenshot | "Open localhost:3000, screenshot the board and tell me what looks off" |
+| **issue-tracker** (ours) | Tools `list_issues`, `list_members`, `get_issue`, `create_issue`, `update_issue`, `delete_issue`, `reorder_column` | "List the issues, then assign the first one to Maya with high priority" |
 
-The first time you open Claude Code in this repo, it asks whether to trust the project's servers. Approve them, then run `/mcp` to confirm they are connected. Until you approve, `claude mcp list` shows them as pending. Reset your choice with `claude mcp reset-project-choices`.
+The `wrap-up` skill uses the issue-tracker tools when they are connected, and falls back to `curl` when they are not.
+
+### Add a server of your own
+
+| Transport | Command | Use for |
+|---|---|---|
+| **http** (recommended for hosted servers) | `claude mcp add --transport http <name> <url>` | Remote services |
+| **stdio** | `claude mcp add <name> -- <command> [args]` | A local program Claude starts |
+| **sse** (older) | `claude mcp add --transport sse <name> <url>` | Older remote servers |
+
+Add `--env KEY=value` to pass a variable and `--header "Authorization: Bearer ..."` for remote auth. Choose where it is stored with `--scope`:
+
+| Scope | Stored in | Who gets it |
+|---|---|---|
+| `local` (default) | `~/.claude.json`, under this project | Only you, only here |
+| `project` | `.mcp.json` in the repo | Everyone who clones it |
+| `user` | `~/.claude.json` | Only you, every project |
+
+Manage servers with `claude mcp list`, `claude mcp get <name>`, `claude mcp remove <name>` and, inside a session, `/mcp` (status, sign-in, reconnect, switch off).
 
 ### Build your own server
 
-The code is in [`mcp/issue-tracker/server.ts`](mcp/issue-tracker/server.ts), about 110 lines. It has its own `package.json`, so the app's dependencies stay clean. Run `bun install` inside `mcp/issue-tracker/` once.
+The code is in [`mcp/issue-tracker/server.ts`](mcp/issue-tracker/server.ts). It has its own `package.json`, so the app's dependencies stay clean.
 
 ```ts
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -351,15 +430,10 @@ server.registerTool(
 await server.connect(new StdioServerTransport());
 ```
 
-Things we learned while testing it:
-
-- A tool's `inputSchema` (zod) rejects bad input **before your code runs**. Our `update_issue` with `status: "bogus"` never reached the API.
-- When the app is down, the tool returns a clear error ("Start it with `bun run dev`") instead of crashing.
-- Mark tools honestly with `readOnlyHint` and `destructiveHint`, so clients can treat them differently.
-- The server holds no data. It only calls the app's HTTP API, so the app must be running.
-
-> [!NOTE]
-> The `wrap-up` skill uses these tools when the server is connected, and falls back to `curl` when it is not.
+- A tool's `inputSchema` (zod) rejects bad input **before your code runs**. `update_issue` with `priority: "bogus"` never reaches the API.
+- Return `isError: true` with a clear message when something fails. When the app is down, our tools say "Start it with `bun run dev`".
+- Mark tools with `readOnlyHint` and `destructiveHint` so clients can treat them differently.
+- The server holds no data. It calls the app's HTTP API.
 
 ### Tool names and permissions
 
@@ -377,32 +451,73 @@ Allow only read-only tools. Keep tools that change or delete things prompting.
 > An MCP server is code that runs on your machine, and what it returns is untrusted input. A page or message fetched through a server can contain instructions aimed at Claude (prompt injection).
 
 - Only add servers you trust, preferably from the vendor or from your own repo. Pin the version, as we did for Playwright.
-- Never put a secret in `.mcp.json`, because it is committed. Use `${VAR}` and keep the value in your shell.
+- Never put a secret in `.mcp.json`, because it is committed. Use `${VAR}` and keep the value in your shell. The `block-secrets` hook helps catch mistakes.
 - Review a project's `.mcp.json` before you approve it. Block one with `disabledMcpjsonServers`.
-- Use read-only credentials where you can, and keep write tools prompting.
+- Use read-only credentials where you can.
 - Signing out of a remote server does not revoke its token. Run `claude mcp logout <name>` first.
 
 ### MCP, skills, hooks and plugins
 
 | Feature | What it is | Use it when |
 |---|---|---|
-| **MCP server** | A program that gives Claude new tools or data | Claude needs to reach something outside the repo: a browser, an API, a service |
+| **MCP server** | A program that gives Claude new tools or data | Claude must reach something outside the repo: a browser, an API, a service |
 | **Skill** | Instructions Claude loads when a task matches | You want a repeatable way of doing something |
 | **Hook** | A command that runs automatically on an event | A rule must always hold |
+| **Subagent** | A helper with its own context | A side job would clutter your main conversation |
 | **Plugin** | A bundle of skills, hooks, agents and MCP servers | You want others to install the whole setup |
-
-### Other servers worth trying
-
-We have not added these. Verify the install steps in each project's own docs first.
-
-| Server | Good for | Note |
-|---|---|---|
-| GitHub | Reading PRs and CI logs. This repo has no `gh` CLI | Needs a token. Pass it by environment variable |
-| A docs lookup server | Version-correct framework docs | Sends your queries to a third party |
 
 ---
 
-## 9. CI and AI pull-request review
+## 7. Plugins
+
+A **plugin** bundles skills, hooks, agents and MCP servers so anyone can install them. Ours is `issue-tracker-flow`.
+
+```text
+.claude-plugin/marketplace.json                          Lists the plugin (the "marketplace")
+plugins/issue-tracker-flow/
+  .claude-plugin/plugin.json                             Manifest
+  hooks/hooks.json                                       Commit gate and secret blocker
+  scripts/typecheck-gate.sh, block-secrets.sh            The hook scripts
+  skills/wrap-up/SKILL.md                                The wrap-up skill
+```
+
+**Try it without installing:**
+
+```bash
+claude --plugin-dir plugins/issue-tracker-flow
+```
+
+**Install it** (the repo is private, so you need GitHub access):
+
+```text
+/plugin install issue-tracker-flow --marketplace thureintun234/claude-learning
+```
+
+Check a plugin before you share it:
+
+```bash
+claude plugin validate plugins/issue-tracker-flow
+```
+
+### What the plugin enforces
+
+| Rule | How it works |
+|---|---|
+| **No commit while typecheck fails** | A `PreToolUse` hook checks every Bash call. For a `git commit` it runs the typecheck. On failure it exits `2`: the commit does not happen and the errors are shown. |
+| **No secrets in files** | A `PreToolUse` hook on `Edit`, `Write` and `MultiEdit` refuses content that looks like an API key, token or private key. Markdown files are skipped so docs can mention key formats. |
+| **Wrap up an issue** | Say "wrap up the board-layout issue" or "I'm done with #3", in any wording. It moves the card to Done, sets `assigneeId` to `null`, and appends a one-line summary to the description. The app must be running. |
+
+### Plugin layout facts
+
+- A plugin reads `skills/`, `agents/`, `hooks/hooks.json`, `.mcp.json` and `bin/` from **its own root**. Our plugin sits in `plugins/issue-tracker-flow/` so that the repo's own `.mcp.json` (with a path that only works here) is not mistaken for part of it.
+- Use `${CLAUDE_PLUGIN_ROOT}` for paths to files inside the plugin, as `hooks.json` does.
+- A marketplace entry's `source` can be a subfolder such as `./plugins/issue-tracker-flow`. Paths that contain `..` are rejected.
+- To ship an MCP server in a plugin, put a `.mcp.json` in the plugin folder and keep the server's code and dependencies inside it too.
+- Plugin servers appear as `plugin:<plugin>:<server>`.
+
+---
+
+## 8. CI and AI pull-request review
 
 ```mermaid
 flowchart LR
@@ -448,13 +563,13 @@ flowchart LR
 
 ### Use Claude or another model instead
 
-Both routes need a paid API key, so they are not free like Gemini's tier. We **have not tested** them, so check the linked docs for current option names.
+Both routes need a paid API key, so they are not free like Gemini's tier.
 
 | Route | Provider | Setup |
 |---|---|---|
 | Keep PR-Agent, change the model | Claude, OpenAI, others | Add the provider's key as a secret, add it to the `env:` block under the name PR-Agent documents, and change `config.model`. For Claude the model string starts with `anthropic/`. Docs: [PR-Agent](https://github.com/qodo-ai/pr-agent) |
 | Claude Code GitHub Action | Claude | Use [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action). Run `/install-github-app` inside Claude Code, or add an `ANTHROPIC_API_KEY` secret by hand. Comment `@claude` on a PR. It can also push fixes |
-| Claude Approvals | Claude | Policy file `.claude/approvals.yml`. Team and Enterprise plans only, so inert here |
+| Claude Approvals | Claude | Policy file `.claude/approvals.yml`. Team and Enterprise plans only |
 
 Example for the Claude route with PR-Agent (swap the Gemini lines in the `env:` block):
 
@@ -464,7 +579,7 @@ ANTHROPIC.KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
 > [!NOTE]
-> The `ANTHROPIC.KEY` name and the `anthropic/` model prefix come from memory of PR-Agent's docs. Verify them before relying on them.
+> Check the `ANTHROPIC.KEY` name and the `anthropic/` model prefix against PR-Agent's current docs before you rely on them.
 
 | If you want | Pick |
 |---|---|
@@ -475,16 +590,16 @@ ANTHROPIC.KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
 ### Things that bit us
 
-- A `/review` **comment** runs the workflow from `main`, not from your PR branch. Merge a workflow fix before testing it that way.
+- A `/review` **comment** runs the workflow from `main`, not from your PR branch. Merge a workflow fix before trying it that way.
 - Gemini model names get retired. If the review fails with a 404, update `config.model`.
 - No lockfile is committed, so CI resolves fresh versions each run. That can turn CI red with no code change.
-- There is **no deploy workflow** yet. Nothing ships automatically.
+- There is no deploy workflow yet, so nothing ships automatically.
 
 ---
 
-## 10. Design to code: prototypes, UI and animation
+## 9. Design to code: prototypes, UI and animation
 
-Agree on the look and the motion **before** you write components. A rejected prototype costs minutes. A rejected build costs a rewrite. Our own `/insights` report showed exactly that: two prototype directions were rejected after they were fully built.
+Agree on the look and the motion **before** you write components. A rejected prototype costs minutes. A rejected build costs a rewrite. Our own `/insights` report showed it: two prototype directions were rejected after they were fully built.
 
 ### Which Claude feature does what
 
@@ -492,10 +607,10 @@ Agree on the look and the motion **before** you write components. A rejected pro
 |---|---|---|
 | Screens, mockups, landing pages, wireframes | **Design** artifact | A canvas of live artboards you can compare side by side |
 | A reference for colours, type, spacing, radius and components | **Design System** artifact | One browsable reference that Claude reads and builds on |
-| To keep a local component library in step with a design-system project | `/design-sync` | Uses the `DesignSync` tool. See the warning below |
+| To keep a local component library in step with a design-system project | `/design-sync` | Uses the `DesignSync` tool |
 
 > [!WARNING]
-> Standalone Claude Design at `claude.ai/design` is **closing on December 14, 2026**. Its features now live inside Claude as the Design and Design System artifacts. The `/design-sync` flow talks to the old standalone projects, so check that it still applies to you before relying on it. We have not used it in this repo.
+> Requirements: standalone Claude Design at `claude.ai/design` closes on **December 14, 2026**. Its features now live inside Claude as the Design and Design System artifacts. `/design-sync` works with the old standalone projects, so check that it still applies to you.
 
 ### The workflow
 
@@ -521,78 +636,82 @@ flowchart LR
 
 2. **Write the choice down as a design system.** Colours across themes, type scale, spacing, radius, elevation and **motion** (durations and easing). This is the contract the code follows.
 3. **Turn it into tokens.** Every value becomes a variable in [`styles/tokens.css`](styles/tokens.css). `CLAUDE.md` forbids hardcoded colours, sizes, radii and durations in `app/globals.css`.
-4. **Build primitives, not one-offs.** Reusable controls go in [`components/ui/`](components/ui). Use `/component-docs` first to find what already exists, so Claude reuses it.
+4. **Build primitives, not one-offs.** Reusable controls go in [`components/ui/`](components/ui). Run `/component-docs` first, so Claude reuses what exists.
 5. **Write stories as you go.** `/write-stories` adds a story per state. `bun run test:stories` runs every play function plus an accessibility check.
-6. **Look at it.** Use `/ui-review` to see the changed components rendered in Storybook, then open the real app in a browser.
+6. **Look at it.** Use `/ui-review` to see the changed components in Storybook. Then ask the Playwright MCP server to screenshot the running app.
 7. **Add motion last, from tokens.** Animate with the motion tokens so timing stays consistent.
 
-### Where each design decision lands in this repo
+### Where each design decision lands
 
 | Design decision | File | Example |
 |---|---|---|
 | Colour, type, spacing, radius, elevation | `styles/tokens.css` | `var(--...)` everywhere in CSS |
-| Timing and easing | `styles/tokens.css` | `--dur-fast` 0.15s, `--dur-base` 0.2s, `--dur-slow` 0.45s, `--dur-landed` 0.9s, `--ease-out` |
-| Reusable controls | `components/ui/*.tsx` | `Button`, `Badge`, `Select`, `SegmentedBar` |
+| Timing and easing | `styles/tokens.css` | `--dur-fast`, `--dur-base`, `--dur-slow`, `--dur-landed`, `--ease-out` |
+| Reusable controls | `components/ui/*.tsx` | `Button`, `Badge`, `Select`, `Avatar`, `Menu` |
 | Status colour | `data-status` attribute | Sets `--c` for the card or pill |
 | Documentation of the system | `stories/foundations/*.mdx` | Colours, typography, spacing, motion |
-| Proof it still works | `*.stories.tsx` | 43 passing story tests with accessibility checks |
 
 ### Animation tips
 
-- Put **every duration and easing in tokens** and refer to them. Then one change retunes the whole app.
+- Put **every duration and easing in tokens** and refer to them. One change then retunes the whole app.
 - Animate `transform` and `opacity`. Avoid animating layout properties.
 - Respect users who ask for less motion with `@media (prefers-reduced-motion: reduce)`.
-- Drag-and-drop adds its own motion. In this app `@dnd-kit` draws the card in a `DragOverlay`, and the drop animation is set in `components/Board.tsx`.
-
-> [!NOTE]
-> That drop animation still uses a literal `240` ms and a `cubic-bezier` string instead of the tokens. It is a known leftover from the review.
+- Drag-and-drop adds its own motion. `@dnd-kit` draws the card in a `DragOverlay`, and the drop animation is set in `components/Board.tsx`.
 
 > [!IMPORTANT]
-> Green builds are not a visual check. Our redesign passed typecheck and 43 story tests but was never opened in a browser. Ask Claude to screenshot every changed screen before it calls the work done.
+> Green builds are not a visual check. A redesign can pass typecheck and every story and still look wrong. Ask Claude to screenshot each changed screen before it calls the work done. The Playwright MCP server is built for that.
 
 ---
 
-## 11. More with Claude: docs, slides, data and development
+## 10. Artifacts, docs, slides and more
 
-These features run in **claude.ai** as artifacts and connectors, so they depend on your account. We have not used them in this repo except the architecture diagram, so treat each row as a starting point.
+**Artifacts** are pages and documents Claude makes in claude.ai that you can open, edit, share and download. They depend on your account. They start **private** to you, and you choose when to share.
 
-### Documents, decks and data
-
-| Need | Use | You get | Example prompt |
-|---|---|---|---|
-| Specs, memos, plans, reports | **Docs** | An editable document you and Claude edit together, with export to `.docx`, PDF or Markdown | "Write a one-page spec for adding an assignee field. Include the API change and the risks." |
-| A presentation | **Slides** | A 16:9 or 4:3 deck you can page through and download as `.pptx` or PDF | "Make a 6-slide deck explaining our Claude Code setup to a new teammate." |
-| Trackers and budgets | **Sheets** | A shared grid with formulas, downloadable as `.xlsx` | "Build a tracker for issues with owner, status and due date." |
-| Dashboards and KPIs | **Data** | Charts, numbers and tables, each showing its source | "Show CI pass rate and PR cycle time for the last 30 days." |
-| Brainstorms, flowcharts, retros | **Whiteboard** | An infinite canvas with blocks, arrows and sticky notes to rearrange together | "Set up a retro board: went well, went badly, actions." |
-| Explainers and diagrams | **Page artifacts** | A page you can share | "Draw how a request flows through our API routes and store." |
-
-> [!TIP]
-> Artifacts start **private** to you. Share them only when you choose to.
+| Artifact type | Use it for | Try this prompt for this project |
+|---|---|---|
+| **Docs** | Specs, memos, plans, reports. Export to `.docx`, PDF or Markdown | "Write a one-page spec for adding due-date reminders. Include the API change and the risks." |
+| **Slides** | A 16:9 or 4:3 deck you can page through and download as `.pptx` or PDF | "Make a 6-slide deck that explains our Claude Code setup to a new teammate." |
+| **Sheets** | A shared grid with formulas, downloadable as `.xlsx` | "Build a tracker of issues with owner, priority and due date." |
+| **Data** | Dashboards and KPIs where each number shows its source | "Show the number of issues per status and per assignee." |
+| **Whiteboard** | An infinite canvas of blocks, arrows and sticky notes | "Set up a retro board: went well, went badly, actions." |
+| **Design** | Screens, mockups and wireframes as live artboards | "Give me three directions for the team panel." |
+| **Design System** | Tokens, type, spacing and components as one reference | "Turn `styles/tokens.css` into a design system page." |
 
 ### Business and planning
 
-- **Decision records.** Ask Claude for an ADR (a short note on a decision, its options and its consequences) after every product choice. Number them so the history is easy to follow.
-- **Plan before building.** Use `/plan`, then have the advisor review it. Ask for a file and line citation for every claim about the existing code, so mistakes show up early.
-- **Stakeholder updates.** Give Claude a PR list or a changelog and ask for a plain-language summary for non-developers.
-- **Meeting-ready output.** Ask for a Slides deck or a Docs memo instead of pasting text into chat.
+- **Decision records.** Ask for an ADR (a short note on a decision, its options and its consequences) after each product choice. Number them so the history is easy to follow.
+- **Plan before building.** Use `/plan`, then have the advisor review it. Ask for a file and line citation for every claim about existing code, so mistakes show up early.
+- **Stakeholder updates.** Give Claude a PR list and ask for a plain-language summary for non-developers.
+- **Diagrams.** Ask for an architecture page, for example "draw how a request flows through our API routes and the store".
 
-### Development
+### Development helpers
 
 | Task | Use |
 |---|---|
-| Review your uncommitted diff | `/simple-code-reviewer` (ours) or `/code-review` |
+| Review your uncommitted diff | `/simple-code-reviewer` or `/code-review` |
 | Security pass on a branch | `/security-review` |
 | Clean up changed code | `/simplify` |
 | Run something on a timer or poll | `/loop`, `/schedule` |
 | Launch the app and check a change works | `/run` |
 | Build with the Claude API or SDK | the `claude-api` skill |
-| See components rendered | `/ui-review` |
 | Commit, push, open a PR and watch it | `/ship` (you type it) |
 
-### A good first project
+---
 
-Pick a real task and chain the pieces: ask for three design directions, choose one, have Claude write the spec in a Doc, build the UI from tokens with stories, review it with the subagent squad, and open the PR with `pr-writer`. That uses sections 3, 5, 9, 10 and 11 together, and section 8 if you add an MCP server.
+## 11. Work through the whole project
+
+A guided exercise that uses every section. Add an **In Review** column to the board.
+
+1. **Memory.** Open `CLAUDE.md` and read how statuses work. Run `/context` to see what is loaded.
+2. **Plan.** Type `/plan`, ask for the change, and ask the advisor to review the plan.
+3. **Skill.** Say "Add an In Review column". The `add-status` skill lists every file to change and follows `CLAUDE.md`'s Storybook steps.
+4. **Hooks.** Watch the typecheck hook catch any file you missed. Try to paste a fake key into a file and see it refused.
+5. **MCP.** Ask Claude to open the app with Playwright and screenshot the new column. Then ask it to create an issue in the new status through the issue-tracker tools.
+6. **Subagents.** Run `ci-gatekeeper` and `code-reviewer` in parallel.
+7. **Agent team (optional).** Repeat step 3 with three teammates that own `lib/`, `components/` and `mcp/issue-tracker/`.
+8. **Wrap up.** Say "I'm done with the In Review issue". The `wrap-up` skill moves it to Done, clears the assignee and appends a summary.
+9. **Ship.** Ask `pr-writer` for the commit message and PR text, run `release-checker`, open the PR, and comment `/review`.
+10. **Share.** Ask for a Slides deck that summarises what you built.
 
 ---
 
@@ -600,20 +719,21 @@ Pick a real task and chain the pieces: ask for three design directions, choose o
 
 | Lesson | Why it matters |
 |---|---|
-| **Passing builds are not proof** | Typecheck and story tests passed, but the redesign was never opened in a browser. Look at UI changes. |
+| **Passing builds are not proof** | Typecheck and story tests can pass while the screen looks wrong. Look at UI changes. |
 | **Make Claude read before it claims** | Wrong statements about the code showed up in a plan and in the first `CLAUDE.md`. |
 | **Never paste secrets into chat** | Revoke any key you do. |
 | **Hooks beat instructions** | If a rule must always hold, enforce it with a hook, not a sentence in `CLAUDE.md`. |
 | **Cheap model for checklists, strong model for judgment** | Haiku for checks, a stronger model for review. |
-| **Restart after adding agents, skills or plugins** | They load at session start. |
+| **Restart after adding agents, skills, plugins or MCP servers** | They load at session start. |
 | **Verify agent reports** | A "PASS" means the agent ran the command, not that everything is fine. |
 | **Pick a direction before building** | Rejected prototypes are cheap, rejected builds are not. |
+| **Keep a plugin in its own folder** | A plugin reads `.mcp.json` and other files from its root, so a repo-level config can leak into it. |
 
 ---
 
 ## Appendix: the demo app
 
-A minimal drag-and-drop kanban issue tracker (Next.js 15, React 19, `@dnd-kit`, Storybook 11). Issues are stored in memory and reset on server restart.
+A drag-and-drop kanban issue tracker (Next.js 15, React 19, `@dnd-kit`, Storybook 11). Issues and members are stored in memory and reset on server restart.
 
 ### Run it
 
@@ -636,22 +756,27 @@ bun run dev          # app on http://localhost:3000
 
 ```text
 app/                  Next.js App Router, API routes under app/api/
-components/           Board (the only stateful component), Column, IssueCard, ...
-components/ui/        Reusable primitives: Button, Badge, Select, ...
+components/           Board (the stateful root), Column, IssueCard, TeamPanel, ...
+components/ui/        Reusable primitives: Button, Badge, Select, Avatar, Menu, ...
 lib/                  store.ts (in memory), types.ts, validate.ts
 styles/               tokens.css (design tokens), fonts.ts
 stories/foundations/  Colour, type, spacing and motion docs
 mcp/issue-tracker/    MCP server that wraps the API (own package.json)
+plugins/              The issue-tracker-flow plugin
 ```
 
 ### API
 
 | Method | Path | Body |
 |---|---|---|
-| `GET` | `/api/issues` | n/a |
-| `POST` | `/api/issues` | `{ title, description?, status? }` |
-| `PATCH` | `/api/issues/:id` | `{ title?, description?, status?, order? }` |
-| `DELETE` | `/api/issues/:id` | n/a |
+| `GET` | `/api/issues` | none |
+| `POST` | `/api/issues` | `{ title, description?, status?, assigneeId?, priority?, dueDate? }` |
+| `PATCH` | `/api/issues/:id` | `{ title?, description?, status?, order?, assigneeId?, priority?, dueDate? }` |
+| `DELETE` | `/api/issues/:id` | none |
 | `PUT` | `/api/columns/:status/reorder` | `{ orderedIds: string[] }` |
+| `GET` | `/api/members` | none |
+| `POST` | `/api/members` | `{ name, role? }`; role is `admin`, `member` (default) or `viewer` |
+| `PATCH` | `/api/members/:id` | `{ role }`; the owner's role can't change (409) |
+| `DELETE` | `/api/members/:id?confirm=true` | Owner can't be removed (409). Someone holding issues needs `confirm=true` (else 409 with `unassigns`); their issues become unassigned. |
 
-`status` is one of `backlog`, `todo`, `in_progress`, `done`. Bad input returns `400`.
+`status` is one of `backlog`, `todo`, `in_progress`, `done`. `priority` is `urgent`, `high`, `medium` or `low`. `assigneeId` and `dueDate` (`YYYY-MM-DD`) accept `null` to clear them. Assigning an issue to a viewer or an unknown member is rejected (409 / 404); an issue that already belongs to a viewer keeps them. Bad input returns `400`.

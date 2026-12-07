@@ -8,6 +8,9 @@ const BASE = process.env.ISSUE_TRACKER_URL ?? "http://localhost:3000";
 
 // Mirrors STATUSES in lib/types.ts. This folder is its own package, so it cannot import from the app.
 const Status = z.enum(["backlog", "todo", "in_progress", "done"]);
+// Mirrors PRIORITIES in lib/types.ts.
+const Priority = z.enum(["urgent", "high", "medium", "low"]);
+const DueDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 
 type Result = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -49,6 +52,17 @@ server.registerTool(
 );
 
 server.registerTool(
+  "list_members",
+  {
+    title: "List members",
+    description: "List team members (id, name, role). Use a member's id as assigneeId.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  },
+  async () => call("/api/members"),
+);
+
+server.registerTool(
   "get_issue",
   {
     title: "Get one issue",
@@ -64,7 +78,14 @@ server.registerTool(
   {
     title: "Create an issue",
     description: "Create an issue. Status defaults to backlog.",
-    inputSchema: { title: z.string().min(1), description: z.string().optional(), status: Status.optional() },
+    inputSchema: {
+      title: z.string().min(1),
+      description: z.string().optional(),
+      status: Status.optional(),
+      assigneeId: z.string().nullable().optional(),
+      priority: Priority.optional(),
+      dueDate: DueDate.nullable().optional(),
+    },
   },
   async (args) => call("/api/issues", { method: "POST", body: JSON.stringify(args) }),
 );
@@ -74,12 +95,15 @@ server.registerTool(
   {
     title: "Update an issue",
     description:
-      "Change title, description or status. Changing status puts the card at the end of the new column. Only the fields you pass change.",
+      "Change title, description, status, assignee, priority or due date. Changing status puts the card at the end of the new column. Only the fields you pass change. Pass assigneeId or dueDate as null to clear them.",
     inputSchema: {
       id: z.string(),
       title: z.string().min(1).optional(),
       description: z.string().optional(),
       status: Status.optional(),
+      assigneeId: z.string().nullable().optional(),
+      priority: Priority.optional(),
+      dueDate: DueDate.nullable().optional(),
     },
   },
   async ({ id, ...patch }) =>

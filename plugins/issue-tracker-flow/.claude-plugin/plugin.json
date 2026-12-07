@@ -1,0 +1,8 @@
+{
+  "name": "issue-tracker-flow",
+  "version": "0.2.0",
+  "description": "Blocks git commits while typecheck fails, blocks secrets in file edits, and wraps up finished issues.",
+  "author": {
+    "name": "Issue Tracker team"
+  }
+}

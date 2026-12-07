@@ -2,7 +2,7 @@ import { DndContext } from '@dnd-kit/core';
 import { expect, fn } from 'storybook/test';
 import preview from '../.storybook/preview';
 import Column from './Column';
-import { makeIssue } from './fixtures';
+import { makeIssue, sampleMembers } from './fixtures';
 
 // Column uses useDroppable and sortable cards, which both need a DndContext.
 const meta = preview.meta({
@@ -21,6 +21,10 @@ const meta = preview.meta({
     landedId: null,
     onStatusChange: fn(),
     onDelete: fn(),
+    members: sampleMembers,
+    onAssign: fn(),
+    onManageTeam: fn(),
+    onUpdate: fn(),
   },
   decorators: [
     (Story) => (

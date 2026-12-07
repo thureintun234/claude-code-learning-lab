@@ -499,7 +499,7 @@ body {
   min-height: 24px;
 }
 
-.meta { font-size: var(--fs-xs); color: var(--faint); letter-spacing: 0.03em; }
+.meta { font-size: var(--fs-xs); color: var(--faint); letter-spacing: 0.03em; white-space: nowrap; }
 
 .title {
   margin: var(--space-2) 0 14px;
@@ -623,3 +623,398 @@ body {
   .card.landed, .toast { animation: none; }
   .seg, .column, .card { transition: none; }
 }
+
+/* ═════════ ui: Avatar ═════════ */
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
+  color: oklch(var(--avatar-ink-l) var(--avatar-ink-c) var(--hue, 0));
+  background: oklch(var(--avatar-l) var(--avatar-c) var(--hue, 0));
+}
+
+.avatar::before { content: attr(data-initials); }
+
+.avatar-xs { width: var(--avatar-xs); height: var(--avatar-xs); font-size: 9px; }
+.avatar-sm { width: var(--avatar-sm); height: var(--avatar-sm); font-size: 10px; }
+.avatar-md { width: var(--avatar-md); height: var(--avatar-md); font-size: 11px; }
+.avatar-lg { width: var(--avatar-lg); height: var(--avatar-lg); font-size: var(--fs-xs); }
+
+.avatar-empty {
+  color: var(--muted);
+  background: transparent;
+  border: 1.5px dashed var(--faint);
+}
+
+/* ═════════ ui: SegmentedControl ═════════ */
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.segmented-inset { background: rgba(0, 0, 0, 0.3); }
+
+.segmented button {
+  padding: 6px 11px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background var(--dur-base),
+    color var(--dur-base),
+    box-shadow var(--dur-base);
+}
+
+.segmented button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--popover);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+/* ═════════ ui: Menu ═════════ */
+
+.menu { position: relative; }
+
+.menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  transition: background var(--dur-fast);
+}
+
+.menu-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--popover);
+  box-shadow: var(--shadow-lift);
+  cursor: default;
+}
+
+.menu-pop-start { left: 0; }
+.menu-pop-end { right: 0; }
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item[aria-current="true"] { background: rgba(255, 255, 255, 0.07); }
+
+.menu-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item-note { font-size: 11px; color: var(--muted); }
+.menu-item-check { width: 12px; font-size: var(--fs-xs); color: var(--status-done); }
+
+.menu-link {
+  margin-top: 4px;
+  padding: 9px 8px 5px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  color: var(--link);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.menu-link:hover { color: var(--text); }
+
+/* ═════════ Assignee (chip on a card, field in the composer) ═════════ */
+
+.assignee { color: var(--text); }
+.assignee-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assignee.is-empty { color: var(--muted); }
+
+.assignee-chip {
+  padding: 3px 8px 3px 3px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  border-radius: var(--radius-pill);
+}
+
+.assignee-chip .assignee-name { max-width: 84px; }
+.assignee-chip:hover { background: rgba(255, 255, 255, 0.08); }
+
+.assignee-field {
+  padding: 7px 12px 7px 7px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.assignee-field:hover { background: rgba(255, 255, 255, 0.07); }
+
+.card-top-end { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+
+/* ═════════ Button: danger variants ═════════ */
+
+.btn-danger {
+  font-weight: var(--fw-semibold);
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+}
+
+.btn-ghost-danger {
+  font-weight: var(--fw-medium);
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+.btn-ghost-danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+}
+
+/* ═════════ Header: team bar ═════════ */
+
+.team-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.avatar-stack { display: flex; padding-left: 6px; }
+
+.avatar-stack .avatar {
+  margin-left: -6px;
+  border: 2px solid var(--bg);
+  box-sizing: border-box;
+}
+
+.team-summary { font-size: var(--fs-sm); color: var(--muted); }
+
+/* ═════════ Team panel ═════════ */
+
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 22px 18px;
+  margin-bottom: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.team-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.team-head h2 { margin: 0 0 4px; font-size: 22px; font-weight: var(--fw-semibold); letter-spacing: -0.02em; }
+.team-head p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+
+.team-list { margin: 0; padding: 0; list-style: none; }
+
+.team-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.team-who { flex: 1 1 170px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.team-name { font-size: var(--fs-md); font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-load { font-size: 11px; color: var(--muted); }
+.team-warn { font-size: var(--fs-sm); color: var(--danger); }
+
+.role-chip {
+  padding: 6px 11px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.team-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.team-add label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); }
+
+.team-add input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 8px 0;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.team-add input::placeholder { color: var(--faint); }
+
+/* ═════════ Ticket form + card description ═════════ */
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.ticket h2 { margin: 0 0 var(--space-1); font-size: 22px; font-weight: var(--fw-semibold); letter-spacing: -0.02em; }
+.ticket label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); }
+
+.ticket input,
+.ticket textarea {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  outline: none;
+  resize: vertical;
+}
+
+.ticket input:focus,
+.ticket textarea:focus { border-color: var(--line-strong); }
+.ticket ::placeholder { color: var(--faint); }
+
+.ticket-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.ticket-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+.description {
+  margin: calc(-1 * var(--space-2)) 0 14px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ═════════ Priority + due date ═════════ */
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) 0 var(--space-3);
+}
+
+.priority-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--p);
+  border: 1px solid color-mix(in srgb, var(--p) 40%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--p) 12%, transparent);
+}
+
+.priority-chip i,
+.priority-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--p);
+}
+
+.menu-item .priority-dot { margin: 0 8px 0 5px; }
+
+.card-tags .menu-trigger.priority-chip:hover { background: color-mix(in srgb, var(--p) 22%, transparent); }
+
+.due { display: inline-flex; align-items: center; }
+
+.due input {
+  width: 116px;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  color-scheme: dark;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.due input:hover { border-color: var(--line-strong); color: var(--text); }
+
+.due.overdue input {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+span.due { font-size: var(--fs-xs); color: var(--muted); }
+
+.ticket-warn { margin: 0; font-size: var(--fs-sm); color: var(--danger); }
+.ticket input[type="date"] { color-scheme: dark; }

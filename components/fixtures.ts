@@ -1,4 +1,4 @@
-import type { Issue } from "@/lib/types";
+import type { Issue, Member } from "@/lib/types";
 
 const HOUR = 3_600_000;
 
@@ -13,9 +13,21 @@ export function makeIssue(overrides: Partial<Issue> = {}): Issue {
     status: "backlog",
     order: 0,
     createdAt: new Date(Date.now() - 5 * HOUR).toISOString(),
+    assigneeId: null,
+    priority: "medium",
+    dueDate: null,
+    updatedAt: overrides.createdAt ?? new Date(Date.now() - 5 * HOUR).toISOString(),
+    completedAt: overrides.status === "done" ? (overrides.createdAt ?? new Date(Date.now() - HOUR).toISOString()) : null,
     ...overrides,
   };
 }
+
+export const sampleMembers: Member[] = [
+  { id: "m-you", name: "You", role: "owner" },
+  { id: "m-maya", name: "Maya Chen", role: "admin" },
+  { id: "m-arun", name: "Arun Patel", role: "member" },
+  { id: "m-lena", name: "Lena Ortiz", role: "viewer" },
+];
 
 export const sampleIssues: Issue[] = [
   makeIssue({ number: 1, title: "Write API routes", status: "in_progress", createdAt: new Date(Date.now() - 48 * HOUR).toISOString() }),

@@ -14,11 +14,13 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import type { Issue, Status } from "@/lib/types";
+import type { Issue, Member, Priority, Role, Status } from "@/lib/types";
 import { STATUSES } from "@/lib/types";
 import Column from "./Column";
 import Composer from "./Composer";
 import Header from "./Header";
+import TeamPanel from "./TeamPanel";
+import TicketForm, { type TicketInput } from "./TicketForm";
 import { IssueCardView } from "./IssueCard";
 import UndoToast from "./UndoToast";
 
@@ -38,6 +40,10 @@ export default function Board() {
   const [issues, setIssues] = useState<Issue[]>([]);
   const [title, setTitle] = useState("");
   const [newStatus, setNewStatus] = useState<Status>("backlog");
+  const [members, setMembers] = useState<Member[]>([]);
+  const [teamOpen, setTeamOpen] = useState(false);
+  const [ticketOpen, setTicketOpen] = useState(false);
+  const [newAssigneeId, setNewAssigneeId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +65,12 @@ export default function Board() {
   // Reload from the server; used on first load and to recover after a failed write.
   const load = useCallback(async () => {
     try {
-      setIssues(await api<Issue[]>("/api/issues"));
+      const [nextIssues, nextMembers] = await Promise.all([
+        api<Issue[]>("/api/issues"),
+        api<Member[]>("/api/members"),
+      ]);
+      setIssues(nextIssues);
+      setMembers(nextMembers);
       setError(null);
     } catch {
       setError("Couldn't reach the server. Check your connection and reload.");
@@ -112,21 +123,31 @@ export default function Board() {
     return issues.find((i) => i.id === id)?.status;
   };
 
+  async function createIssue(input: Partial<TicketInput> & { title: string }) {
+    const created = await api<Issue>("/api/issues", { method: "POST", body: JSON.stringify(input) });
+    setIssues((prev) => [...prev, created]);
+    setError(null);
+  }
+
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     const value = title.trim();
     if (!value) return;
     setTitle("");
     try {
-      const created = await api<Issue>("/api/issues", {
-        method: "POST",
-        body: JSON.stringify({ title: value, status: newStatus }),
-      });
-      setIssues((prev) => [...prev, created]);
-      setError(null);
+      await createIssue({ title: value, status: newStatus, assigneeId: newAssigneeId });
     } catch {
       setTitle((cur) => cur || value); // give the typed title back
       setError("Couldn't add the issue. Try again.");
+    }
+  }
+
+  async function handleCreateTicket(ticket: TicketInput) {
+    try {
+      await createIssue(ticket);
+      setTicketOpen(false);
+    } catch {
+      setError("Couldn't create the ticket. Try again.");
     }
   }
 
@@ -140,6 +161,57 @@ export default function Board() {
       setError(null);
     } catch {
       await recover("Couldn't change the status. The board was reloaded.");
+    }
+  }
+
+  /** Optimistic PATCH of one issue; the server's copy then replaces ours so its timestamps show. */
+  async function patchIssue(id: string, patch: Partial<Pick<Issue, "assigneeId" | "priority" | "dueDate">>, what: string) {
+    const before = issues;
+    setIssues((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+    try {
+      const updated = await api<Issue>(`/api/issues/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+      setIssues((prev) => prev.map((i) => (i.id === id ? { ...i, ...updated, order: i.order, status: i.status } : i)));
+      setError(null);
+    } catch {
+      setIssues(before);
+      await recover(`Couldn't change the ${what}. The board was reloaded.`);
+    }
+  }
+
+  const handleAssign = (id: string, assigneeId: string | null) => patchIssue(id, { assigneeId }, "assignee");
+  const handleUpdate = (id: string, patch: { priority?: Priority; dueDate?: string | null }) =>
+    patchIssue(id, patch, "ticket");
+
+  async function handleAddMember(name: string, role: Exclude<Role, "owner">) {
+    try {
+      const created = await api<Member>("/api/members", { method: "POST", body: JSON.stringify({ name, role }) });
+      setMembers((prev) => [...prev, created]);
+      setError(null);
+    } catch {
+      setError("Couldn't add the person. Try again.");
+    }
+  }
+
+  async function handleSetRole(id: string, role: Exclude<Role, "owner">) {
+    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role } : m)));
+    try {
+      await api<Member>(`/api/members/${id}`, { method: "PATCH", body: JSON.stringify({ role }) });
+      setError(null);
+    } catch {
+      await recover("Couldn't change the role. The team was reloaded.");
+    }
+  }
+
+  async function handleRemoveMember(id: string) {
+    // The panel already asked the person to confirm, so the request carries the confirmation.
+    setMembers((prev) => prev.filter((m) => m.id !== id));
+    setIssues((prev) => prev.map((i) => (i.assigneeId === id ? { ...i, assigneeId: null } : i)));
+    setNewAssigneeId((cur) => (cur === id ? null : cur));
+    try {
+      await api(`/api/members/${id}?confirm=true`, { method: "DELETE" });
+      setError(null);
+    } catch {
+      await recover("Couldn't remove the person. The team was reloaded.");
     }
   }
 
@@ -235,10 +307,17 @@ export default function Board() {
       }),
     );
     try {
-      await api(`/api/columns/${to}/reorder`, {
+      const saved = await api<Issue[]>(`/api/columns/${to}/reorder`, {
         method: "PUT",
         body: JSON.stringify({ orderedIds }),
       });
+      // Take the server's timestamps (a move into or out of Done stamps completedAt), keep our own order.
+      setIssues((prev) =>
+        prev.map((i) => {
+          const s = saved.find((x) => x.id === i.id);
+          return s ? { ...i, updatedAt: s.updatedAt, completedAt: s.completedAt } : i;
+        }),
+      );
     } catch {
       await recover("Couldn't save the new order. The board was reloaded.");
     }
@@ -246,7 +325,18 @@ export default function Board() {
 
   return (
     <>
-      <Header issues={issues} />
+      <Header issues={issues} members={members} teamOpen={teamOpen} onToggleTeam={() => setTeamOpen((o) => !o)} />
+
+      {teamOpen && (
+        <TeamPanel
+          members={members}
+          issues={issues}
+          onClose={() => setTeamOpen(false)}
+          onAdd={handleAddMember}
+          onSetRole={handleSetRole}
+          onRemove={handleRemoveMember}
+        />
+      )}
 
       <Composer
         title={title}
@@ -254,7 +344,23 @@ export default function Board() {
         onTitleChange={setTitle}
         onStatusChange={setNewStatus}
         onSubmit={handleAdd}
+        members={members}
+        assigneeId={newAssigneeId}
+        onAssigneeChange={setNewAssigneeId}
+        onManageTeam={() => setTeamOpen(true)}
+        onNewTicket={() => setTicketOpen(true)}
       />
+
+      {ticketOpen && (
+        <TicketForm
+          members={members}
+          initialStatus={newStatus}
+          initialAssigneeId={newAssigneeId}
+          onCreate={handleCreateTicket}
+          onCancel={() => setTicketOpen(false)}
+          onManageTeam={() => setTeamOpen(true)}
+        />
+      )}
 
       {error && (
         <div className="loading" role="alert">
@@ -286,11 +392,15 @@ export default function Board() {
                 landedId={landedId}
                 onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
+                members={members}
+                onAssign={handleAssign}
+                onUpdate={handleUpdate}
+                onManageTeam={() => setTeamOpen(true)}
               />
             ))}
           </div>
           <DragOverlay dropAnimation={{ duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }}>
-            {activeIssue ? <IssueCardView issue={activeIssue} overlay /> : null}
+            {activeIssue ? <IssueCardView issue={activeIssue} members={members} overlay /> : null}
           </DragOverlay>
         </DndContext>
       )}

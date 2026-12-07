@@ -29,14 +29,14 @@ One line, plain words, about what changed: use `git log` and `git diff` on the w
 
 - `status`: `"done"`
 - `description`: the existing description, then a newline, then the summary line. Never replace the old text. Keep an empty description as just the summary.
-- `assignee`: `null`, but only if the issue returned by GET has an `assignee` field. The tracker's current data model has none, so skip this and say that no assignee existed to clear. Do not add the field yourself.
+- `assigneeId`: `null`, which clears the assignee. If the issue was already unassigned, say so in the report.
 
 Example:
 ```sh
 curl -s -X PATCH localhost:3000/api/issues/<id> -H 'content-type: application/json' \
-  -d '{"status":"done","description":"<old>\n<summary>"}'
+  -d '{"status":"done","assigneeId":null,"description":"<old>\n<summary>"}'
 ```
 
 ## 4. Confirm
 
-Re-read the issue and report: the issue number and title, its status, the appended line, and the assignee result. If the PATCH returned an error, show it; do not claim success.
+Re-read the issue and report: the issue number and title, its status, the appended line, and whether an assignee was cleared (name it). If the PATCH returned an error, show it; do not claim success.

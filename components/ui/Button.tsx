@@ -1,10 +1,10 @@
 import { forwardRef } from "react";
 
-export type ButtonVariant = "primary" | "outline" | "icon" | "danger-icon";
+export type ButtonVariant = "primary" | "outline" | "icon" | "danger-icon" | "danger" | "ghost-danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary: solid light button. outline: bordered, tinted by the surrounding status. icon: square, borderless. */
+  /** primary: solid light button. outline: bordered, tinted by the surrounding status. icon: square, borderless. danger: a destructive confirm. ghost-danger: quiet until hovered, then red. */
   variant?: ButtonVariant;
   size?: ButtonSize;
 }

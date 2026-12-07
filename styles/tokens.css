@@ -27,6 +27,21 @@
   --danger: #ff8a8a;
   --danger-soft: rgba(255, 90, 90, 0.12);
 
+  /* ── Colour: people ─────────────────────────────── */
+  /* Avatars are oklch(L C hue); the hue is set per person via --hue. */
+  --avatar-l: 0.42;
+  --avatar-c: 0.09;
+  --avatar-ink-l: 0.97;
+  --avatar-ink-c: 0.02;
+  --link: #8ab4ff;
+  --danger-line: rgba(255, 90, 90, 0.5);
+
+  /* ── Colour: priority ───────────────────────────── */
+  --priority-urgent: #ff8a8a;
+  --priority-high: #ffa775;
+  --priority-medium: #a3a4b8;
+  --priority-low: #7f8096;
+
   /* ── Colour: status accents (one per column) ────── */
   --status-backlog: #a78bfa;
   --status-todo: #60a5fa;
@@ -60,6 +75,12 @@
   --space-6: 24px;
   --space-8: 32px;
 
+  /* ── Avatar sizes ───────────────────────────────── */
+  --avatar-xs: 20px;
+  --avatar-sm: 24px;
+  --avatar-md: 30px;
+  --avatar-lg: 34px;
+
   /* ── Radii ──────────────────────────────────────── */
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -85,3 +106,9 @@
 [data-status="todo"] { --c: var(--status-todo); }
 [data-status="in_progress"] { --c: var(--status-in-progress); }
 [data-status="done"] { --c: var(--status-done); }
+
+/* A priority sets --p, like a status sets --c. */
+[data-priority="urgent"] { --p: var(--priority-urgent); }
+[data-priority="high"] { --p: var(--priority-high); }
+[data-priority="medium"] { --p: var(--priority-medium); }
+[data-priority="low"] { --p: var(--priority-low); }

@@ -1,11 +1,12 @@
 {
   "name": "issue-tracker-marketplace",
   "owner": { "name": "Issue Tracker team" },
+  "metadata": { "description": "Claude Code plugins for the issue tracker learning repo." },
   "plugins": [
     {
       "name": "issue-tracker-flow",
-      "source": "./",
-      "description": "Blocks git commits while typecheck fails, and wraps up finished issues (Done, clear assignee, append summary)."
+      "source": "./plugins/issue-tracker-flow",
+      "description": "Blocks git commits while typecheck fails, blocks secrets from being written into files, and wraps up finished issues (Done, clear assignee, append summary)."
     }
   ]
 }
