@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { MotionDemo } from './blocks';
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+Every transition uses a duration token and the shared easing `--ease-out` (`cubic-bezier(0.2, 0.8, 0.2, 1)`).
+
+<MotionDemo tokens={['--dur-fast', '--dur-base', '--dur-slow']} />
+
+| Token | Use |
+| --- | --- |
+| `--dur-fast` | Hover and press feedback on buttons, pills and selects. |
+| `--dur-base` | Border and background changes on cards and columns. |
+| `--dur-slow` | Flow bar segments growing and shrinking. |
+
+## Drag and drop
+
+- **Overlay:** the lifted card scales up, tilts slightly and glows in its status colour. Border and glow cross-fade as it moves into another column.
+- **Placeholder:** the card left behind becomes a faded dashed ghost.
+- **Drop target:** the column under the card tints and glows in its own colour.
+- **Landed:** a short highlight pulse after a drop.
+
+All of this is shown in the `IssueCard` and `Column` stories (`Overlay`, `Placeholder`, `Landed`, `DropTarget`).
+
+## Reduced motion
+
+Respect `prefers-reduced-motion`: the tilt, the landed pulse, the toast entrance and transitions on cards and columns are switched off. New animations must do the same.

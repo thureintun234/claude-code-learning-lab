@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { RadiusScale, ShadowScale, SpacingScale } from './blocks';
+
+<Meta title="Foundations/Spacing, radii and elevation" />
+
+# Spacing, radii and elevation
+
+## Spacing
+
+A 4px base. Prefer these tokens over raw pixel values.
+
+<SpacingScale tokens={['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-8']} />
+
+## Radii
+
+Larger containers get larger radii: pills and buttons use `sm`/`md`, cards `lg`, the composer `xl`, columns `2xl`.
+
+<RadiusScale tokens={['--radius-sm', '--radius-md', '--radius-lg', '--radius-xl', '--radius-2xl', '--radius-pill']} />
+
+## Elevation
+
+<ShadowScale tokens={['--shadow-lift', '--shadow-toast']} />
+
+`--shadow-lift` is for the card being dragged. `--shadow-toast` is for the undo toast.

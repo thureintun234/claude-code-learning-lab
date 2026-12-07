@@ -4,29 +4,73 @@ import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { Issue, Status } from "@/lib/types";
 import IssueCard from "./IssueCard";
+import Badge from "./ui/Badge";
+import StatusIcon from "./ui/StatusIcon";
 
 interface Props {
   status: Status;
   label: string;
+  subtitle: string;
   issues: Issue[];
+  /** The card being dragged is currently over this column. */
+  isTarget: boolean;
+  /** Any drag is in progress. */
+  dragging: boolean;
+  landedId: string | null;
   onStatusChange: (id: string, status: Status) => void;
+  onDelete: (issue: Issue) => void;
 }
 
-export default function Column({ status, label, issues, onStatusChange }: Props) {
+export default function Column({
+  status,
+  label,
+  subtitle,
+  issues,
+  isTarget,
+  dragging,
+  landedId,
+  onStatusChange,
+  onDelete,
+}: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const active = isTarget || isOver;
 
   return (
-    <div ref={setNodeRef} className={`column ${isOver ? "over" : ""}`}>
-      <h2>
-        {label}
-        <span className="count">{issues.length}</span>
-      </h2>
+    <section
+      ref={setNodeRef}
+      data-status={status}
+      className={`column ${active ? "target" : ""} ${dragging ? "dragging-any" : ""}`}
+      aria-label={label}
+    >
+      <div className="column-head">
+        <span className="icon-tile">
+          <StatusIcon status={status} />
+        </span>
+        <h2>{label}</h2>
+        <Badge status={status}>{issues.length}</Badge>
+      </div>
+      <p className="subtitle">{subtitle}</p>
+
       <SortableContext items={issues.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-        {issues.map((issue) => (
-          <IssueCard key={issue.id} issue={issue} onStatusChange={onStatusChange} />
-        ))}
+        <div className="stack">
+          {issues.map((issue) => (
+            <IssueCard
+              key={issue.id}
+              issue={issue}
+              landed={landedId === issue.id}
+              onStatusChange={onStatusChange}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
       </SortableContext>
-      {issues.length === 0 && <div className="empty">No issues</div>}
-    </div>
+
+      {issues.length === 0 && (
+        <div className="empty-zone">
+          <strong>Queue is clear</strong>
+          <span>Drag a card here</span>
+        </div>
+      )}
+    </section>
   );
 }

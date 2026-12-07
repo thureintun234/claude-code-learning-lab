@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Swatches } from './blocks';
+
+<Meta title="Foundations/Colors" />
+
+# Colors
+
+Values shown are read from `styles/tokens.css` at render time.
+
+## Status accents
+
+One per column. These are the only saturated colours in the UI, so they carry meaning.
+
+<Swatches tokens={[
+  { name: '--status-backlog', usage: 'Backlog. Ideas and someday work.' },
+  { name: '--status-todo', usage: 'Todo. Ready to be picked up.' },
+  { name: '--status-in-progress', usage: 'In Progress. Actively being worked on.' },
+  { name: '--status-done', usage: 'Done. Shipped and closed.' },
+]} />
+
+## Surfaces
+
+<Swatches tokens={[
+  { name: '--bg', usage: 'Page background.' },
+  { name: '--surface', usage: 'Columns and panels.' },
+  { name: '--card', usage: 'Issue cards.' },
+  { name: '--popover', usage: 'Toasts and menus floating above content.' },
+]} />
+
+## Text
+
+<Swatches tokens={[
+  { name: '--text', usage: 'Primary text and the primary button fill.' },
+  { name: '--muted', usage: 'Secondary text such as subtitles and done titles.' },
+  { name: '--faint', usage: 'Metadata and placeholders. Use for non-essential text only.' },
+  { name: '--text-on-light', usage: 'Text on the light primary button.' },
+]} />
+
+## Lines and feedback
+
+<Swatches tokens={[
+  { name: '--line', usage: 'Default borders.' },
+  { name: '--line-strong', usage: 'Hover and emphasis borders.' },
+  { name: '--focus', usage: 'Keyboard focus ring.' },
+  { name: '--danger', usage: 'Destructive hover, such as delete.' },
+]} />

@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FontSpecimen, TypeScale } from './blocks';
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+## Families
+
+<FontSpecimen name="--font-ui · Inter" family="var(--font-ui)" />
+
+<br />
+
+<FontSpecimen name="--font-code · JetBrains Mono" family="var(--font-code)" />
+
+Use the monospace face for issue ids, counts and the Flow stats. Use the UI face for everything else.
+
+## Scale
+
+<TypeScale tokens={[
+  { name: '--fs-xs', usage: 'Metadata and breadcrumb (ISS-001 · 2d)' },
+  { name: '--fs-sm', usage: 'Buttons, selects and legends' },
+  { name: '--fs-base', usage: 'Pills, subtitles and body UI' },
+  { name: '--fs-md', usage: 'Summary line and larger buttons' },
+  { name: '--fs-lg', usage: 'Card titles and the composer input' },
+  { name: '--fs-xl', usage: 'Column headings' },
+  { name: '--fs-display', usage: 'Issues' },
+]} />
+
+## Weights
+
+`--fw-regular` 400 · `--fw-medium` 500 · `--fw-semibold` 600 · `--fw-bold` 700 (the page title only).

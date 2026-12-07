@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Contributing" />
+
+# Contributing
+
+## Rules
+
+1. **Tokens first.** No hardcoded colours, font sizes, radii, shadows or durations in component styles. Reuse a token or add one to `styles/tokens.css` and document it under Foundations.
+2. **Primitives before one-offs.** If a control looks like a button, pill, badge or select, use the one in `components/ui/`. Add a variant rather than a new class.
+3. **A story for every state.** A component gets one story per state it can reach: variants, empty, disabled, long content, and drag states. Stories live next to the component as `Name.stories.tsx`.
+4. **Interactive means a `play` function.** Drive the component and assert the visible result.
+5. **Status colour comes from `data-status`.** Set it on the element and read `var(--c)`.
+6. **Inside a card, stop events.** Controls in an issue card must stop `pointerdown` and `keydown` propagation so they do not start a drag.
+7. **Accessibility is enforced.** The a11y addon runs on every story and fails the test run on violations.
+
+## Commands
+
+```sh
+bun run storybook          # develop at http://localhost:6006
+bun run build-storybook    # static build
+bunx vitest --project storybook run   # run every story's play function and a11y check
+bun run typecheck          # TypeScript
+```
+
+## Adding a component
+
+1. Build it from tokens and primitives.
+2. Add `Component.stories.tsx` next to it with a story per state.
+3. Run the story tests and fix any a11y findings.
+4. If it introduces a new token, add it to `styles/tokens.css` and the matching Foundations page.

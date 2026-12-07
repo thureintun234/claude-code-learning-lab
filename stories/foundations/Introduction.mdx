@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Introduction" />
+
+# Issue Tracker design system
+
+One source of truth for how the board looks, shared by designers and developers.
+
+## How it fits together
+
+| Layer | Where | What it holds |
+| --- | --- | --- |
+| Tokens | `styles/tokens.css` | Colours, type scale, spacing, radii, elevation, motion. |
+| Fonts | `styles/fonts.ts` | Inter (UI) and JetBrains Mono (ids, counts), loaded with `next/font`. |
+| Primitives | `components/ui/` | `Button`, `Pill`, `Badge`, `Select`, `SegmentedBar`, `StatusIcon`. No board logic. |
+| Components | `components/` | `IssueCard`, `Column`, `Composer`, `Header`, `UndoToast`. Built from primitives. |
+| Styles | `app/globals.css` | Styles for the above. Reads tokens only. |
+
+The app and Storybook import the same token and style files, so a change in one shows up in both.
+
+## Status colours
+
+Each status owns one accent. Setting `data-status="in_progress"` on an element defines `--c`, and every icon, border and glow inside reads it. Never hardcode a status colour.
+
+## Where to look
+
+- **Foundations** (this section): the tokens, rendered live from the CSS.
+- **ui/**: the primitives and every variant and state.
+- **Components**: the composed pieces, including drag states such as `Overlay`, `Placeholder` and `DropTarget`.
+
+See **Contributing** for the rules when adding to the system.
