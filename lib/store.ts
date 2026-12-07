@@ -38,9 +38,14 @@ class IssueStore {
     const issue = this.issues.get(id);
     if (!issue) return undefined;
     if (patch.status && patch.status !== issue.status && patch.order === undefined) {
-      patch.order = this.nextOrder(patch.status);
+      patch = { ...patch, order: this.nextOrder(patch.status) };
     }
-    Object.assign(issue, patch);
+    // Copy only known fields so a caller can't overwrite id, number or createdAt.
+    const { title, description, status, order } = patch;
+    if (title !== undefined) issue.title = title;
+    if (description !== undefined) issue.description = description;
+    if (status !== undefined) issue.status = status;
+    if (order !== undefined) issue.order = order;
     return issue;
   }
 
@@ -48,13 +53,19 @@ class IssueStore {
     return this.issues.delete(id);
   }
 
-  reorder(status: Status, orderedIds: string[]): Issue[] {
-    orderedIds.forEach((id, idx) => {
+  /** Moves the given cards into `status` in that order. Cards already in the column but not listed follow them. Returns undefined if an id is unknown. */
+  reorder(status: Status, orderedIds: string[]): Issue[] | undefined {
+    if (new Set(orderedIds).size !== orderedIds.length) return undefined;
+    const moved: Issue[] = [];
+    for (const id of orderedIds) {
       const issue = this.issues.get(id);
-      if (issue) {
-        issue.status = status;
-        issue.order = idx;
-      }
+      if (!issue) return undefined;
+      moved.push(issue);
+    }
+    const rest = this.list().filter((i) => i.status === status && !orderedIds.includes(i.id));
+    [...moved, ...rest].forEach((issue, idx) => {
+      issue.status = status;
+      issue.order = idx;
     });
     return this.list().filter((i) => i.status === status);
   }

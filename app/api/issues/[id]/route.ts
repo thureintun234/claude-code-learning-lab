@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
+import { parseIssueFields } from "@/lib/validate";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -12,8 +13,10 @@ export async function GET(_req: Request, { params }: Params) {
 
 export async function PATCH(req: Request, { params }: Params) {
   const { id } = await params;
-  const body = await req.json();
-  const issue = store.update(id, body);
+  const body = await req.json().catch(() => null);
+  const parsed = parseIssueFields(body, { requireTitle: false });
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const issue = store.update(id, parsed.value);
   if (!issue) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(issue);
 }
