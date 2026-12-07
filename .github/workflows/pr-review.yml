@@ -31,8 +31,9 @@ jobs:
         uses: qodo-ai/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          config.model: "gemini/gemini-2.5-flash"
-          config.fallback_models: '["gemini/gemini-2.0-flash"]'
+          config.model: "gemini/gemini-3.5-flash-lite"
+          # PR-Agent can't resolve this model's limit by itself. A conservative cap, below the real window.
+          config.custom_model_max_tokens: "200000"
           GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
