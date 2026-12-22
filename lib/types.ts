@@ -61,3 +61,5 @@ export const STATUSES: { key: Status; label: string; subtitle: string }[] = [
 ];
 
 export const MAX_NAME = 40;
+export const MAX_TITLE = 120;
+export const MAX_DESCRIPTION = 2000;

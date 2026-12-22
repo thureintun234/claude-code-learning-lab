@@ -10,3 +10,5 @@ cd mcp/issue-tracker && bun install
 ```
 
 Claude Code starts it for you through the repo's `.mcp.json`. Set `ISSUE_TRACKER_URL` if the app is not on `http://localhost:3000`.
+
+Titles are limited to 120 characters, the same limit the app enforces. If the app runs with `ISSUE_STORE_FILE`, what you create through these tools survives a restart.

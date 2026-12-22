@@ -1,6 +1,9 @@
 {
   "permissions": {
     "allow": [
+      "Bash(bun run typecheck)",
+      "Bash(bun run test:unit)",
+      "Bash(bun run lint)",
       "mcp__Claude_Browser__find",
       "mcp__Claude_Browser__read_console_messages",
       "mcp__Claude_Browser__read_network_requests"

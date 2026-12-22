@@ -14,6 +14,6 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "orderedIds must be an array of strings" }, { status: 400 });
   }
   const result = store.reorder(status as Status, body.orderedIds);
-  if (!result) return NextResponse.json({ error: "orderedIds contains an unknown id" }, { status: 400 });
+  if (!result) return NextResponse.json({ error: "orderedIds contains an unknown or duplicate id" }, { status: 400 });
   return NextResponse.json(result);
 }

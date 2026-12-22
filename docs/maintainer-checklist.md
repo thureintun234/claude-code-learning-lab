@@ -21,6 +21,10 @@ Settings that live on GitHub, not in files. Do them once, in this order.
 - [ ] **Practice issues:** create the issues from `docs/practice-issues.md`.
 - [ ] **Merge the workflow fix first:** the `/review` comment trigger reads the workflow from `main`.
 
+## Dated
+
+- [ ] **Before January 5, 2027:** the Claude Code advisor turns off (January 20, 2027 for some enterprise and cloud accounts). Check `README.md` and `docs/advisor.md` still describe it correctly, and decide whether to keep or remove the advisor wording. See the migration checklist in `docs/advisor.md`.
+
 ## Ongoing
 
 - Review PRs that touch `.github/workflows/`, `.claude/`, `.mcp.json` and `plugins/` with extra care. They change what runs on a contributor's machine or in CI.

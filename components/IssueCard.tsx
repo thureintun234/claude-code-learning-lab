@@ -1,11 +1,11 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ago, exactTime, formatDue, isOverdue } from "@/lib/dates";
 import type { Issue, Member, Priority, Status } from "@/lib/types";
-import { STATUSES } from "@/lib/types";
+import { MAX_TITLE, STATUSES } from "@/lib/types";
 import AssigneePicker from "./AssigneePicker";
 import PriorityPicker from "./PriorityPicker";
 import Avatar from "./ui/Avatar";
@@ -17,7 +17,7 @@ interface Handlers {
   onDelete: (issue: Issue) => void;
   onAssign: (id: string, assigneeId: string | null) => void;
   onManageTeam: () => void;
-  onUpdate: (id: string, patch: { priority?: Priority; dueDate?: string | null }) => void;
+  onUpdate: (id: string, patch: { priority?: Priority; dueDate?: string | null; title?: string }) => void;
 }
 
 /** Everything inside a card must not start a drag: stop both pointer and key events. */
@@ -71,6 +71,56 @@ function DueDate({ issue, onChange }: { issue: Issue; onChange: (dueDate: string
         onChange={(e) => onChange(e.target.value || null)}
       />
     </label>
+  );
+}
+
+/** The title with an Edit button. Enter or blur saves, Escape cancels, an empty or unchanged title is dropped. */
+function EditableTitle({ issue, onSave }: { issue: Issue; onSave: (title: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(issue.title);
+
+  function finish(save: boolean) {
+    setEditing(false);
+    const next = draft.trim();
+    if (save && next && next !== issue.title) onSave(next);
+    else setDraft(issue.title);
+  }
+
+  if (!editing) {
+    return (
+      <div className="title title-row">
+        <span>{issue.title}</span>
+        <Button
+          variant="icon"
+          size="sm"
+          aria-label={`Edit title of ${issue.title}`}
+          {...stop}
+          onClick={() => {
+            setDraft(issue.title);
+            setEditing(true);
+          }}
+        >
+          ✎
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <input
+      className="title-input"
+      aria-label="Issue title"
+      value={draft}
+      maxLength={MAX_TITLE}
+      autoFocus
+      onChange={(e) => setDraft(e.target.value)}
+      onPointerDown={stop.onPointerDown}
+      onKeyDown={(e) => {
+        e.stopPropagation(); // Space and Enter must not start a keyboard drag
+        if (e.key === "Enter") finish(true);
+        if (e.key === "Escape") finish(false);
+      }}
+      onBlur={() => finish(true)}
+    />
   );
 }
 
@@ -167,7 +217,11 @@ export const IssueCardView = forwardRef<HTMLDivElement, ViewProps & React.HTMLAt
           )}
           </span>
         </div>
-        <div className="title">{issue.title}</div>
+        {onUpdate && !overlay ? (
+          <EditableTitle issue={issue} onSave={(title) => onUpdate(issue.id, { title })} />
+        ) : (
+          <div className="title">{issue.title}</div>
+        )}
         {issue.description && <p className="description">{issue.description}</p>}
         {onUpdate ? (
           <div className="card-tags">

@@ -158,3 +158,24 @@ export const Placeholder = meta.story({ args: { placeholder: true } });
 
 /** The brief highlight pulse right after a drop. */
 export const Landed = meta.story({ args: { landed: true } });
+
+/** Edit button swaps the title for an input: Enter saves, Escape cancels. */
+export const EditingTitle = meta.story({
+  args: { issue: makeIssue({ number: 2, title: 'Design board layout' }) },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Edit title of/ }));
+    const input = canvas.getByRole('textbox', { name: 'Issue title' });
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Design the board{Enter}');
+    await expect(args.onUpdate).toHaveBeenCalledWith('issue-2', { title: 'Design the board' });
+  },
+});
+
+export const CancelEditingTitle = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Edit title of/ }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Issue title' }), ' changed{Escape}');
+    await expect(args.onUpdate).not.toHaveBeenCalled();
+    await expect(canvas.getByRole('button', { name: /Edit title of/ })).toBeVisible();
+  },
+});

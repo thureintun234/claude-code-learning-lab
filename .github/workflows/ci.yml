@@ -21,8 +21,14 @@ jobs:
       - name: Install MCP server dependencies
         run: bun install
         working-directory: mcp/issue-tracker
+      - name: Lint
+        run: bun run lint
       - name: Typecheck
         run: bun run typecheck
+      - name: Unit tests (store, validation, API routes)
+        run: bun run test:unit
+      - name: Production build
+        run: bun run build
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
       - name: Story tests (play functions + a11y)

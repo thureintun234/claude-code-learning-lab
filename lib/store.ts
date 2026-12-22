@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { DEFAULT_PRIORITY, MAX_NAME, type Issue, type Member, type Priority, type Role, type Status } from "./types";
 
 /** A rule the caller broke (HTTP 409), as opposed to malformed input. */
@@ -17,15 +19,56 @@ export class MissingError extends Error {
   readonly kind = "missing" as const;
 }
 
+export interface StoreOptions {
+  /** JSON file to load from and save to. Omit for the default in-memory store that resets on restart. */
+  file?: string;
+}
 
-class IssueStore {
+interface Snapshot {
+  issues: Issue[];
+  members: Member[];
+  nextNumber: number;
+}
+
+export class IssueStore {
   private issues = new Map<string, Issue>();
   private members = new Map<string, Member>();
   private nextNumber = 1;
+  private readonly file?: string;
 
-  constructor() {
-    this.seedMembers();
-    this.seed();
+  constructor(opts: StoreOptions = {}) {
+    this.file = opts.file ? path.resolve(opts.file) : undefined;
+    if (!this.load()) {
+      this.seedMembers();
+      this.seed();
+      this.save();
+    }
+  }
+
+  // ---- persistence (opt-in with ISSUE_STORE_FILE) ----
+
+  /** Reads the snapshot file. Returns false when persistence is off or the file is missing or unreadable. */
+  private load(): boolean {
+    if (!this.file || !fs.existsSync(this.file)) return false;
+    try {
+      const snap = JSON.parse(fs.readFileSync(this.file, "utf8")) as Snapshot;
+      this.issues = new Map(snap.issues.map((i) => [i.id, i]));
+      this.members = new Map(snap.members.map((m) => [m.id, m]));
+      this.nextNumber = snap.nextNumber;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Writes the whole store after a change. Written to a temp file first so a crash can't leave half a file. */
+  private save() {
+    if (!this.file) return;
+    const snap: Snapshot = { issues: [...this.issues.values()], members: [...this.members.values()], nextNumber: this.nextNumber };
+    fs.mkdirSync(path.dirname(this.file), { recursive: true });
+    const tmp = `${this.file}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(snap, null, 2));
+    fs.renameSync(tmp, this.file);
   }
 
   // ---- team ----
@@ -41,6 +84,7 @@ class IssueStore {
   addMember(input: { name: string; role: Exclude<Role, "owner"> }): Member {
     const member: Member = { id: crypto.randomUUID(), name: input.name.trim().slice(0, MAX_NAME), role: input.role };
     this.members.set(member.id, member);
+    this.save();
     return member;
   }
 
@@ -50,6 +94,7 @@ class IssueStore {
     if (!member) throw new MissingError("Member not found");
     if (member.role === "owner") throw new RuleError("The owner's role can't be changed");
     member.role = role;
+    this.save();
     return member;
   }
 
@@ -69,6 +114,7 @@ class IssueStore {
     }
     for (const issue of this.issues.values()) if (issue.assigneeId === id) issue.assigneeId = null;
     this.members.delete(id);
+    this.save();
     return n;
   }
 
@@ -114,6 +160,7 @@ class IssueStore {
       completedAt: status === "done" ? now : null,
     };
     this.issues.set(issue.id, issue);
+    this.save();
     return issue;
   }
 
@@ -140,11 +187,14 @@ class IssueStore {
     // Reordering alone is not an update, so only a real change to these fields bumps updatedAt.
     const after = JSON.stringify([issue.title, issue.description, issue.status, issue.assigneeId, issue.priority, issue.dueDate]);
     if (after !== before) issue.updatedAt = new Date().toISOString();
+    this.save();
     return issue;
   }
 
   delete(id: string): boolean {
-    return this.issues.delete(id);
+    const ok = this.issues.delete(id);
+    if (ok) this.save();
+    return ok;
   }
 
   /** Moves the given cards into `status` in that order. Cards already in the column but not listed follow them. Returns undefined if an id is unknown. */
@@ -161,6 +211,7 @@ class IssueStore {
       this.setStatus(issue, status);
       issue.order = idx;
     });
+    this.save();
     return this.list().filter((i) => i.status === status);
   }
 
@@ -208,7 +259,7 @@ class IssueStore {
 // Persist a single instance across Next.js dev hot-reloads. The key carries a version: bump it
 // whenever IssueStore gains state, or a long-running dev server keeps serving the old instance
 // (no members, no assignees) and the new API routes fail with 500.
-const STORE_KEY = "__issueStoreV3";
+const STORE_KEY = "__issueStoreV4";
 const globalForStore = globalThis as unknown as Record<string, IssueStore | undefined>;
-export const store = globalForStore[STORE_KEY] ?? new IssueStore();
+export const store = globalForStore[STORE_KEY] ?? new IssueStore({ file: process.env.ISSUE_STORE_FILE });
 if (process.env.NODE_ENV !== "production") globalForStore[STORE_KEY] = store;

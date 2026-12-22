@@ -15,3 +15,7 @@ storybook-static
 !.env.example
 .claude/settings.local.json
 CLAUDE.local.md
+
+# optional file store (ISSUE_STORE_FILE)
+data/
+.playwright-mcp/

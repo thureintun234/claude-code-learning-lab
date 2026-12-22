@@ -22,8 +22,11 @@ Thanks for helping make this a better way to learn Claude Code. Fixes to the gui
 4. Run the checks CI runs:
 
    ```bash
+   bun run lint
    bun run typecheck
-   bun run test:stories
+   bun run test:unit      # logic and API routes, about a second
+   bun run test:stories   # every story's play function plus a11y
+   bun run build          # CI builds too
    ```
 5. If you changed a feature the README describes, update the README in the same PR.
 6. Open the PR and fill in the template. Keep it to one topic.

@@ -79,7 +79,7 @@ server.registerTool(
     title: "Create an issue",
     description: "Create an issue. Status defaults to backlog.",
     inputSchema: {
-      title: z.string().min(1),
+      title: z.string().min(1).max(120),
       description: z.string().optional(),
       status: Status.optional(),
       assigneeId: z.string().nullable().optional(),
@@ -98,7 +98,7 @@ server.registerTool(
       "Change title, description, status, assignee, priority or due date. Changing status puts the card at the end of the new column. Only the fields you pass change. Pass assigneeId or dueDate as null to clear them.",
     inputSchema: {
       id: z.string(),
-      title: z.string().min(1).optional(),
+      title: z.string().min(1).max(120).optional(),
       description: z.string().optional(),
       status: Status.optional(),
       assigneeId: z.string().nullable().optional(),

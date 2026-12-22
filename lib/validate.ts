@@ -1,5 +1,5 @@
 import { isDateOnly } from "./dates";
-import { ASSIGNABLE_ROLES, MAX_NAME, PRIORITIES, STATUSES, type Issue, type Priority, type Role, type Status } from "./types";
+import { ASSIGNABLE_ROLES, MAX_DESCRIPTION, MAX_NAME, MAX_TITLE, PRIORITIES, STATUSES, type Issue, type Priority, type Role, type Status } from "./types";
 
 export type IssueFields = Partial<Pick<Issue, "title" | "description" | "status" | "order" | "assigneeId" | "priority" | "dueDate">>;
 
@@ -22,12 +22,16 @@ export function parseIssueFields(
 
   if (b.title !== undefined) {
     if (typeof b.title !== "string" || !b.title.trim()) return { ok: false, error: "title must be a non-empty string" };
-    out.title = b.title;
+    if (b.title.trim().length > MAX_TITLE) return { ok: false, error: `title must be at most ${MAX_TITLE} characters` };
+    out.title = b.title.trim();
   } else if (opts.requireTitle) {
     return { ok: false, error: "title is required" };
   }
   if (b.description !== undefined) {
     if (typeof b.description !== "string") return { ok: false, error: "description must be a string" };
+    if (b.description.length > MAX_DESCRIPTION) {
+      return { ok: false, error: `description must be at most ${MAX_DESCRIPTION} characters` };
+    }
     out.description = b.description;
   }
   if (b.status !== undefined) {

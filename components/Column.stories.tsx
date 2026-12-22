@@ -51,6 +51,14 @@ export const Empty = meta.story({ args: { issues: [] } });
 /** A card is being dragged over this column: tinted background and glow. */
 export const DropTarget = meta.story({ args: { isTarget: true } });
 
+/** A filter hides every card in this column: the empty zone says so instead of inviting a drop. */
+export const NoMatches = meta.story({
+  args: { issues: [], filtered: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('No matches')).toBeVisible();
+  },
+});
+
 /** An empty column while some other drag is in progress: the drop zone brightens. */
 export const EmptyWhileDragging = meta.story({ args: { issues: [], dragging: true } });
 

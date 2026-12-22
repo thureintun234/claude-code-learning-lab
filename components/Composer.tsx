@@ -1,7 +1,7 @@
 "use client";
 
 import type { Member, Status } from "@/lib/types";
-import { STATUSES } from "@/lib/types";
+import { MAX_TITLE, STATUSES } from "@/lib/types";
 import AssigneePicker from "./AssigneePicker";
 import Button from "./ui/Button";
 import Pill from "./ui/Pill";
@@ -40,6 +40,7 @@ export default function Composer({
       <input
         aria-label="New issue title"
         placeholder="What needs doing?"
+        maxLength={MAX_TITLE}
         value={title}
         onChange={(e) => onTitleChange(e.target.value)}
       />

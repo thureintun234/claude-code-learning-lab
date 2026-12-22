@@ -34,7 +34,9 @@ Every folder here is something you can open, run and change. Each section gives 
 
 | Feature | Open these files | Try this |
 |---|---|---|
-| Memory | `CLAUDE.md`, `AGENTS.md` | Run `/memory`, then `/context` |
+| Memory | `CLAUDE.md`, `.claude/rules/` | Run `/memory`, then `/context` |
+| Context and planning | [`docs/context-and-planning.md`](docs/context-and-planning.md) | `/plan` a change, then `/compact` with a focus |
+| Advisor (deprecated) | [`docs/advisor.md`](docs/advisor.md) | `/advisor fable`, then ask it to review a plan. Off from January 5, 2027 |
 | Skills | `.claude/skills/`, `plugins/issue-tracker-flow/skills/` | Say "I'm done with #3" and watch `wrap-up` run |
 | Hooks | `.claude/settings.json`, `plugins/issue-tracker-flow/hooks/hooks.json` | Add a type error, then ask Claude to commit |
 | Subagents | `.claude/agents/` | "Run ci-gatekeeper and code-reviewer in parallel" |
@@ -63,9 +65,13 @@ Where the Claude parts live:
 
 ```text
 CLAUDE.md                          Project memory Claude loads every session
-.claude/settings.json              Permissions, hooks, env flags
+.claude/settings.json              Permissions (safe `bun run` checks), hooks, env flags
 .claude/agents/                    Subagents (6)
-.claude/skills/                    Project skills (Storybook, code review, add-status)
+.claude/rules/                     Path-scoped rules (API and store, tests)
+docs/context-and-planning.md       Context and plan mode guide
+docs/advisor.md                    Advisor setup, Fable, cost, team use, shutoff
+tests/                             Vitest unit tests: store, validation, filters, API routes
+.claude/skills/                    Project skills (Storybook, code review, add-status, plan-feature)
 .claude/approvals.yml              Claude Approvals policy
 .mcp.json                          MCP servers shared with the team
 mcp/issue-tracker/                 Our own MCP server
@@ -113,6 +119,7 @@ Files from the working directory and its parents are **concatenated**, not overr
 
 - Open [`CLAUDE.md`](CLAUDE.md). It holds what a fresh session cannot work out alone: commands, architecture, and rules such as "any control inside an issue card must stop `pointerdown` and `keydown` propagation".
 - Import a file instead of copying it: write `@README.md` or `@docs/rules.md` inside a `CLAUDE.md` (up to four levels deep).
+- Open [`.claude/rules/`](.claude/rules). A rule with `paths:` frontmatter loads only when Claude touches a matching file: `api-and-store.md` when it edits `app/api/**` or `lib/**`, `tests.md` when it edits `tests/**`. Edit a store method and run `/memory` to see the rule appear.
 - Run **`/memory`** to list the loaded files, switch auto memory on or off, and open its folder.
 - Run **`/init`** in a new project to generate a first `CLAUDE.md`.
 
@@ -128,10 +135,19 @@ Files from the working directory and its parents are **concatenated**, not overr
 | `/clear` | You are starting an unrelated task. Memory files still load |
 | `/rewind` | Claude went the wrong way. Roll back the conversation, the code, or both |
 | `/resume` or `claude --continue` | Pick up an earlier session |
+| `/usage` | See session cost and plan limits |
+| `/plan [request]` | Plan before editing. Shift+Tab also cycles modes. See the [deep dive](docs/context-and-planning.md#5-plan-mode) |
+
+What loads on its own in this repo, with rough sizes: `CLAUDE.md` (about 1.9k tokens, every session), the 11 skill descriptions (about 0.7k tokens), and `.claude/rules/*.md` only when Claude touches a matching file. MCP tools are deferred, so only their names load. `README.md` (about 11.7k tokens) and `AGENTS.md` do **not** load: Claude Code reads `AGENTS.md` only when there is no `CLAUDE.md`. Run `/context` to see your real numbers.
 
 Habits that keep context useful:
 - Put rules that must survive in `CLAUDE.md`, not only in chat. After `/compact`, the project `CLAUDE.md` is re-read from disk, but instructions given only in conversation can be lost.
-- Hand big searches to a **subagent**. It reads the files in its own window and returns only a summary.
+- Hand big searches to a **subagent**. It reads the files in its own window and returns only a summary. In this repo `app/globals.css` (26 KB) is the file to search, not read.
+- Give `/compact` a focus that names this repo's decisions, for example `/compact keep the ordering model and the dropSeq guard`.
+- One practice issue per session: finish, commit, then `/clear`.
+
+> [!TIP]
+> The full guide is [`docs/context-and-planning.md`](docs/context-and-planning.md): what fills the window here, commands, settings (`autoCompactWindow`, `ENABLE_TOOL_SEARCH`), plan mode with `opusplan`, and a worked plan for practice issue 6. The advisor has its own guide: [`docs/advisor.md`](docs/advisor.md).
 - Keep `CLAUDE.md` short. Move long, topic-specific guidance into `.claude/rules/` with `paths:`.
 
 ### Memory prompts to try
@@ -152,6 +168,7 @@ A **skill** is a folder with a `SKILL.md`. Claude loads it when your request mat
 |---|---|---|---|
 | `wrap-up` | `plugins/issue-tracker-flow/skills/` | Moves a card to Done, clears the assignee, appends a one-line summary | "I'm done with #3" |
 | `add-status` | `.claude/skills/` | Adds a new board column everywhere it must appear | "Add an In Review column" |
+| `plan-feature` | `.claude/skills/` | Plans a change layer by layer (types, store, routes, MCP, UI, tests, docs) and stops for review | "Plan a WIP limit for In Progress" |
 | `simple-code-reviewer` | `.claude/skills/` | Reviews uncommitted changes against `CLAUDE.md` | `/simple-code-reviewer` |
 | `component-docs`, `write-stories`, `test-stories`, `ui-review` | `.claude/skills/` | Storybook workflow: find components, write stories, run story tests, preview in Storybook | Change a component, then `/ui-review` |
 
@@ -163,7 +180,9 @@ A **skill** is a folder with a `SKILL.md`. Claude loads it when your request mat
 | `/doctor` | Health-check your install, settings and unused extensions |
 | `/insights` | Report on how you use Claude Code |
 | `/powerup` | Learn features in short lessons |
-| `/simplify`, `/code-review`, `/security-review` | Clean up or review the current changes |
+| `/simplify`, `/code-review`, `/security-review` | Clean up or review the current changes. `/code-review high --fix` reviews and applies fixes; `--comment` posts findings on a PR |
+| `/loop`, `/schedule` | `/loop 5m /code-review` repeats a prompt in this session. `/schedule` starts a cloud agent on a cron schedule or once |
+| `/ship`, `/steward` | Type them yourself. `/ship` commits, opens a PR, reviews it and watches CI. `/steward` only watches an open PR. Neither merges |
 | `/claude-approvals` | Write the policy file for the Claude Approvals PR check |
 
 ### Write your own
@@ -521,7 +540,7 @@ claude plugin validate plugins/issue-tracker-flow
 
 ```mermaid
 flowchart LR
-  A[Open a PR] --> B[CI: typecheck and story tests]
+  A[Open a PR] --> B[CI: lint, typecheck, unit tests, build, story tests]
   A --> C[PR-Agent with Gemini]
   B --> D{Green?}
   C --> E[Advisory comments]
@@ -534,7 +553,7 @@ flowchart LR
 
 | Workflow | What it does |
 |---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | On every PR and push to `main`: `bun install`, typecheck, install Playwright Chromium, run story tests |
+| [`ci.yml`](.github/workflows/ci.yml) | On every PR and push to `main`: `bun install`, lint, typecheck, unit tests, `next build`, install Playwright Chromium, run story tests |
 | [`pr-review.yml`](.github/workflows/pr-review.yml) | [PR-Agent](https://github.com/qodo-ai/pr-agent) reviews a PR using a free Gemini key. It runs on open, or when you comment `/review`, `/describe` or `/improve` |
 
 ### Set up the AI code reviewer (Gemini, free)
@@ -680,7 +699,7 @@ flowchart LR
 ### Business and planning
 
 - **Decision records.** Ask for an ADR (a short note on a decision, its options and its consequences) after each product choice. Number them so the history is easy to follow.
-- **Plan before building.** Use `/plan`, then have the advisor review it. Ask for a file and line citation for every claim about existing code, so mistakes show up early.
+- **Plan before building.** Use `/plan` (or the `plan-feature` skill), then have it reviewed. The advisor is deprecated and turns off on January 5, 2027 (January 20 for some enterprise and cloud setups), so plan to use the `Plan` agent, `/model opusplan` or `code-reviewer` instead (see the [advisor guide](docs/advisor.md)). Ask for a file and line citation for every claim about existing code, so mistakes show up early.
 - **Stakeholder updates.** Give Claude a PR list and ask for a plain-language summary for non-developers.
 - **Diagrams.** Ask for an architecture page, for example "draw how a request flows through our API routes and the store".
 
@@ -703,7 +722,7 @@ flowchart LR
 A guided exercise that uses every section. Add an **In Review** column to the board.
 
 1. **Memory.** Open `CLAUDE.md` and read how statuses work. Run `/context` to see what is loaded.
-2. **Plan.** Type `/plan`, ask for the change, and ask the advisor to review the plan.
+2. **Plan.** Type `/plan`, ask for the change (the `plan-feature` skill gives the plan its layers), and have the plan reviewed before any edit: by the advisor while it lasts (`/advisor fable`, deprecated, off from January 5, 2027; setup and cost in [docs/advisor.md](docs/advisor.md)) or by the built-in `Plan` agent. Press `Ctrl+G` to edit the plan in your editor. A worked example is in [docs/context-and-planning.md](docs/context-and-planning.md#6-a-worked-plan-practice-issue-6-wip-limit).
 3. **Skill.** Say "Add an In Review column". The `add-status` skill lists every file to change and follows `CLAUDE.md`'s Storybook steps.
 4. **Hooks.** Watch the typecheck hook catch any file you missed. Try to paste a fake key into a file and see it refused.
 5. **MCP.** Ask Claude to open the app with Playwright and screenshot the new column. Then ask it to create an issue in the new status through the issue-tracker tools.
@@ -712,6 +731,26 @@ A guided exercise that uses every section. Add an **In Review** column to the bo
 8. **Wrap up.** Say "I'm done with the In Review issue". The `wrap-up` skill moves it to Done, clears the assignee and appends a summary.
 9. **Ship.** Ask `pr-writer` for the commit message and PR text, run `release-checker`, open the PR, and comment `/review`.
 10. **Share.** Ask for a Slides deck that summarises what you built.
+
+### Real tasks, small and medium
+
+Each task is real work on this app with a check that proves it is done. Start from a clean branch. Paste the prompt and let Claude work; use `bun run test` and `bun run build` as the proof.
+
+| Size | Task | Prompt to paste | Features it uses | Done when |
+|---|---|---|---|---|
+| Small | Cap the description in the card | "Show a live character count under the description field in `TicketForm`, using `MAX_DESCRIPTION`. Add a story." | `/component-docs`, `/write-stories`, `/ui-review` | The new story passes and the count turns red at the limit |
+| Small | Cover one more rule | "`checkAssignee` has a branch for an assignee that no longer exists but is the current one. Write a failing test in `tests/store.test.ts` first, then fix it if it is a bug." | Plan mode, `.claude/rules/tests.md` | `bun run test:unit` is green and the test failed before the fix |
+| Small | Review your own diff | "`/code-review high --fix`", then "`/security-review`" on the persistence change | Built-in review skills | No finding left, or each one answered |
+| Small | Move 20 literals into tokens | "Pick the card section of `app/globals.css`, replace hardcoded `px` and colours with tokens from `styles/tokens.css`, then `/ui-review`." | `/ui-review`, the `ci-gatekeeper` agent | The screen looks the same and the grep for `#` in that block is empty |
+| Medium | Work-in-progress limit per column | "Plan a WIP limit for In Progress (practice issue 6). Then spawn two teammates: one for `lib/` and `tests/`, one for `components/` and stories." | `/plan`, agent teams, hooks | A fourth card returns 409, the column shows `3 / 3`, all checks green |
+| Medium | Filter in the URL | "Keep the search and filter state in the query string (practice issue 7). Test the parser first." | Skills, unit tests, Playwright MCP | A shared link restores the filter |
+| Medium | Test the Board hooks | "Add unit tests for `useUndoDelete` and `useBoardDrag` (the `dropSeq` guard) with a small `renderHook` setup. Mock `fetch` in the test, not in a story." | Plan mode, subagents (`code-reviewer`) | A failed older drop no longer reloads over a newer one, and the test proves it |
+| Medium | Run the app on a file | "Start the app with `ISSUE_STORE_FILE=./data/store.json`, create an issue through the issue-tracker MCP tools, restart the server and confirm it is still there." | MCP, Playwright MCP | The issue survives a restart |
+
+Two ways to keep the work going without you:
+
+- **Watch a PR while you do something else.** After you open a PR, type `/steward`. It fixes CI failures and answers review comments until the PR is merged or closed. It never merges.
+- **A weekly health check.** `/schedule` a cloud agent such as "every Monday run `bun run test:unit` and `bun run build` on `main`, and open an issue if either fails".
 
 ---
 
@@ -741,7 +780,7 @@ Security reports go through [SECURITY.md](SECURITY.md), conduct rules are in [CO
 
 ## Appendix: the demo app
 
-A drag-and-drop kanban issue tracker (Next.js 15, React 19, `@dnd-kit`, Storybook 11). Issues and members are stored in memory and reset on server restart.
+A drag-and-drop kanban issue tracker (Next.js 15, React 19, `@dnd-kit`, Storybook 11). Issues and members are kept in memory and reset on server restart, unless you set `ISSUE_STORE_FILE` (see below).
 
 ### Run it
 
@@ -755,18 +794,40 @@ bun run dev          # app on http://localhost:3000
 | Command | What it does |
 |---|---|
 | `bun run dev` | Start the app |
+| `bun run lint` | ESLint with the Next.js and TypeScript rules |
 | `bun run typecheck` | Strict `tsc --noEmit` |
+| `bun run test:unit` | Vitest in Node: store rules, validation, dates, filters and the API route handlers (about a second) |
+| `bun run test` | Unit tests, then story tests |
 | `bun run storybook` | Design system on http://localhost:6006 |
 | `bun run test:stories` | Every story's play function, plus an accessibility check that fails on violations |
 | `bun run build` | Production build |
+
+### Keep data between restarts
+
+```bash
+ISSUE_STORE_FILE=./data/store.json bun run dev
+```
+
+The store writes the whole file after every change (temp file, then rename) and reads it on start. A missing or corrupt file starts from the seed. Use one server process per file: two processes each keep their own copy and the last writer wins. `data/` is already in `.gitignore`.
+
+### What the board does
+
+- Drag cards between and within columns. The card's own controls (status, assignee, priority, due date, title edit, delete) never start a drag.
+- **Search and filter** by text (title, description or `ISS-001`), assignee and priority. Filtering only hides cards; drag and drop still saves the full column order.
+- **Edit a title** with the pencil button: Enter saves, Escape cancels.
+- **Delete with undo** for five seconds. A reload inside that window keeps the card hidden, and Undo restores its position.
+- Titles are limited to 120 characters and descriptions to 2000.
 
 ### Project map
 
 ```text
 app/                  Next.js App Router, API routes under app/api/
-components/           Board (the stateful root), Column, IssueCard, TeamPanel, ...
+components/           Board (the root), Column, IssueCard, FilterBar, TeamPanel, ...
+components/hooks/     useBoardData, useBoardDrag, useUndoDelete, useTeam
 components/ui/        Reusable primitives: Button, Badge, Select, Avatar, Menu, ...
-lib/                  store.ts (in memory), types.ts, validate.ts
+lib/                  store.ts (memory or JSON file), types.ts, validate.ts, filter.ts, api.ts
+tests/                Vitest unit tests (Node), including tests/api/ for route handlers
+.claude/rules/        Rules that load only for matching paths
 styles/               tokens.css (design tokens), fonts.ts
 stories/foundations/  Colour, type, spacing and motion docs
 mcp/issue-tracker/    MCP server that wraps the API (own package.json)
@@ -787,4 +848,4 @@ plugins/              The issue-tracker-flow plugin
 | `PATCH` | `/api/members/:id` | `{ role }`; the owner's role can't change (409) |
 | `DELETE` | `/api/members/:id?confirm=true` | Owner can't be removed (409). Someone holding issues needs `confirm=true` (else 409 with `unassigns`); their issues become unassigned. |
 
-`status` is one of `backlog`, `todo`, `in_progress`, `done`. `priority` is `urgent`, `high`, `medium` or `low`. `assigneeId` and `dueDate` (`YYYY-MM-DD`) accept `null` to clear them. Assigning an issue to a viewer or an unknown member is rejected (409 / 404); an issue that already belongs to a viewer keeps them. Bad input returns `400`.
+`status` is one of `backlog`, `todo`, `in_progress`, `done`. `priority` is `urgent`, `high`, `medium` or `low`. `assigneeId` and `dueDate` (`YYYY-MM-DD`) accept `null` to clear them. Assigning an issue to a viewer or an unknown member is rejected (409 / 404); an issue that already belongs to a viewer keeps them. Bad input returns `400`, including a `title` over 120 characters or a `description` over 2000. `PUT /api/columns/:status/reorder` returns `400` for an unknown status, and for an unknown or duplicate id in `orderedIds`.

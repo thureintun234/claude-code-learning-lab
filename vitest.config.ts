@@ -11,6 +11,15 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // Fast Node tests for lib/ and the API routes: `bun run test:unit`.
+        resolve: { alias: { '@': import.meta.dirname } },
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['tests/**/*.test.ts'],
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config

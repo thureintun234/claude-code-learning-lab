@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isOverdue } from "@/lib/dates";
-import { DEFAULT_PRIORITY, PRIORITIES, STATUSES, type Member, type Priority, type Status } from "@/lib/types";
+import { DEFAULT_PRIORITY, MAX_DESCRIPTION, MAX_TITLE, PRIORITIES, STATUSES, type Member, type Priority, type Status } from "@/lib/types";
 import AssigneePicker from "./AssigneePicker";
 import Button from "./ui/Button";
 import Pill from "./ui/Pill";
@@ -69,6 +69,7 @@ export default function TicketForm({
         id="ticket-title"
         ref={titleRef}
         value={title}
+        maxLength={MAX_TITLE}
         placeholder="What needs doing?"
         onChange={(e) => setTitle(e.target.value)}
       />
@@ -76,6 +77,7 @@ export default function TicketForm({
       <textarea
         id="ticket-description"
         rows={4}
+        maxLength={MAX_DESCRIPTION}
         value={description}
         placeholder="Add context, steps or links (optional)"
         onChange={(e) => setDescription(e.target.value)}

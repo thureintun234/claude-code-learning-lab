@@ -22,7 +22,9 @@ interface Props {
   members: Member[];
   onAssign: (id: string, assigneeId: string | null) => void;
   onManageTeam: () => void;
-  onUpdate: (id: string, patch: { priority?: Priority; dueDate?: string | null }) => void;
+  onUpdate: (id: string, patch: { priority?: Priority; dueDate?: string | null; title?: string }) => void;
+  /** A filter is hiding cards, so an empty column may not be empty. */
+  filtered?: boolean;
 }
 
 export default function Column({
@@ -39,6 +41,7 @@ export default function Column({
   onAssign,
   onManageTeam,
   onUpdate,
+  filtered = false,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const active = isTarget || isOver;
@@ -79,8 +82,8 @@ export default function Column({
 
       {issues.length === 0 && (
         <div className="empty-zone">
-          <strong>Queue is clear</strong>
-          <span>Drag a card here</span>
+          <strong>{filtered ? "No matches" : "Queue is clear"}</strong>
+          <span>{filtered ? "Clear the filters to see every card" : "Drag a card here"}</span>
         </div>
       )}
     </section>
